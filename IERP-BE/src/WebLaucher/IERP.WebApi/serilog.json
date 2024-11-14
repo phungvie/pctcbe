@@ -1,0 +1,29 @@
+﻿{
+  "Serilog": {
+    "MinimumLevel": "Information",
+
+    "WriteTo": [
+      {
+        "Name": "Console"
+      },
+      {
+        "Name": "File",
+        "Args": {
+          "path": "Log/ierp_admin.txt",
+          "rollingInterval": "Day"
+        }
+      },
+      {
+        "Name": "MSSqlServer",
+        "Args": {
+            "connectionString": "Server=khamr.ierp.vn,11434;Database=VCRCoreDev;User Id=vcrdev;Password=vcrdev@2022;Max Pool Size=2000;MultipleActiveResultSets=true;Encrypt=False;Trusted_Connection=True;",
+            "tableName": "Log",
+            "columnOptionsSection": {
+                "addStandardColumns": [ "LogEvent" ],
+                "removeStandardColumns": [ "Properties" ]
+            }
+        }
+      }
+    ]
+  }
+}

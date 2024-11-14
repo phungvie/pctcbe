@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\CommonLibrary\IERP.Common.DbContexts\IERP.Common.DbContexts.csproj" />
+    <ProjectReference Include="..\IERP.Application.Dtos\IERP.Application.Dtos.csproj" />
+  </ItemGroup>
+
+</Project>
