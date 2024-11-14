@@ -1,0 +1,59 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
+using IERP.Common.EntityInterface;
+using IERP.Common.Extensions.JsonConverters;
+using NetJson = Newtonsoft.Json;
+
+namespace IERP.Core.Entities.Main
+{
+    [Table("VH04Details", Schema = "main")]
+    public class VH04Detail : IEntityBase<Guid>, ICreatedAuditableEntity, ISoftDeletableEntity
+    {
+        [Key]
+        public Guid Id { get; set; }
+
+        [JsonIgnore]
+        public bool IsDeleted { get; set; }
+
+        [JsonIgnore]
+        public DateTime? CreatedAt { get; set; }
+
+        [JsonIgnore]
+        public Guid? CreatedBy { get; set; }
+
+        [NetJson.JsonConverter(typeof(IntergerJsonConverter))]
+        public int? RowIndex { get; set; }
+
+        public string? No { get; set; }
+
+        public string? Name { get; set; }
+
+        public string? DataType { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? Industry01 { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? Industry02 { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? Industry03 { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? Industry04 { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? Industry05 { get; set; }
+
+        [JsonIgnore]
+        public Guid TemplateUploadId { get; set; }
+
+        [JsonIgnore]
+        public Guid? ShoppingCentreId { get; set; }
+
+        [JsonIgnore]
+        [ForeignKey(nameof(TemplateUploadId))]
+        public virtual TemplateUpload TemplateUpload { get; set; }
+    }
+}
