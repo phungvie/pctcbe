@@ -43,6 +43,7 @@ namespace IERP.Core.Entities.Common
         public bool? IsRowIndex { get; set; }
 
         public string DataPropertyName { get; set; }
+        public string IsFormula {get; set;}
 
         public bool? IsDataConfigText { get; set; }
 

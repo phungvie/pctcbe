@@ -131,6 +131,10 @@ namespace IERP.Services.Helpers
 
                 if (column.IsRowIndex == true)
                     cell.Value = $"{(rowIndex - 1)}";
+                else if(!column.IsFormula.IsNullOrEmpty())
+                {
+                    cell.FormulaA1 = column.IsFormula.Replace("{row}",rowIndex.ToString());
+                }
                 else if (!column.DataPropertyName.IsNullOrWhiteSpace())
                 {
                     object value = data[column.DataPropertyName];
@@ -163,19 +167,7 @@ namespace IERP.Services.Helpers
                     var validation = cell.CreateDataValidation();
                     validation.List(validOptions);
                 }
-                // if (column.IsDataList == true && 
-                //     String.IsNullOrWhiteSpace(column.DataListConfigTextGroup) &&
-                //     column?.DataListIndex > 0)
-                // {
-                //     // string columnName = column.ColumnName;
-                //     // int countRowData;
-                //     // string columnLetter;
-                //     // sheet.CreateHiddenColumn(dataSet, columnName, (int)column?.DataListIndex, columnCells.Count(), ref initHiddenColumn, out countRowData, out columnLetter);
-
-                //     // var validOptions = String.Format("={0}:{1}", columnLetter + "1", columnLetter + countRowData.ToString());
-                //     // var validation = cell.CreateDataValidation();
-                //     // validation.List(validOptions);
-                // }
+                
                 if (column.HorizontalAlignment == "Center")
                     cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 else if (column.HorizontalAlignment == "Left")

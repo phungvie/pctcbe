@@ -22,14 +22,11 @@ namespace IERP.Core.Entities.Main
         [JsonIgnore]
         public Guid? CreatedBy { get; set; }
 
-        [NetJson.JsonConverter(typeof(IntergerJsonConverter))]
-        public int? RowIndex { get; set; }
+        public string? RowIndex { get; set; }
 
         public string? No { get; set; }
 
         public string? Name { get; set; }
-
-        public string? Acronym { get; set; }
 
         [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
         public double? CarriedMonthArea { get; set; }
@@ -48,7 +45,26 @@ namespace IERP.Core.Entities.Main
 
         [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
         public double? CarriedYearRevenue { get; set; }
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? PlannedMonthArea { get; set; }
 
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? PlannedMonthRevenue { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? PlannedMonthAccumulatedArea { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? PlannedMonthAccumulatedRevenue { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? PlannedYearArea { get; set; }
+
+        [NetJson.JsonConverter(typeof(DoubleJsonConverter), 0.0)]
+        public double? PlannedYearRevenue { get; set; }
+        public string? AccountableBy { get; set; }
+        public string? Project { get; set; }
+        public string? OpeningDay { get; set; }
         [JsonIgnore]
         public Guid TemplateUploadId { get; set; }
 

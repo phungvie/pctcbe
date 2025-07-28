@@ -136,7 +136,35 @@ namespace IERP.WebApi.Controllers.Api
             return response;
         }
 
-     
+        /// <summary>
+        /// Thay đổi phân quyền dữ liệu
+        /// </summary>
+        [HttpGet("{id:Guid}/data-permission")]
+        [FeatureAuthorize(FeatureName.UserManagement, featureRoles: FeatureRole.Manager)]
+        public async Task<BaseResponse<UserDataPermissionResultDto>> GetUserDataPermissionAsync([FromRoute] Guid id)
+        {
+            var response = new BaseResponse<UserDataPermissionResultDto>
+            {
+                Data = await _userService.GetUserDataPermissionAsync(id),
+                IsSuccess = true
+            };
+            return response;
+        }
+
+        /// <summary>
+        /// Thay đổi phân quyền dữ liệu
+        /// </summary>
+        [HttpPut("data-permission")]
+        [FeatureAuthorize(FeatureName.UserManagement, featureRoles: FeatureRole.Manager)]
+        public async Task<BaseResponse<bool>> UpdateUserDataPermissionAsync(UserDataPermissionResultDto dto)
+        {
+            var response = new BaseResponse<bool>
+            {
+                Data = await _userService.UpdateUserDataPermissionAsync(dto),
+                IsSuccess = true
+            };
+            return response;
+        }
 
         /// <summary>
         /// Lấy danh sách thông tin người dùng

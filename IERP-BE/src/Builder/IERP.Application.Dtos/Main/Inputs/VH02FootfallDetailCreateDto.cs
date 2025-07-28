@@ -8,8 +8,5 @@
 
         public int TotalCustomerQty { get; set; }
 
-        public int? EntertainmentCustomerQty { get; set; }
-
-        public int? ObservatoryCustomerQty { get; set; }
     }
 }

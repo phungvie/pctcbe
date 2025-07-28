@@ -10,7 +10,6 @@
 
         public string? Acronym { get; set; }
 
-        public string? ScGroup { get; set; }
 
         public string? ScModel { get; set; }
     }

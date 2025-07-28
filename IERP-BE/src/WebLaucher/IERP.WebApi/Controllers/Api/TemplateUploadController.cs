@@ -41,6 +41,7 @@ namespace IERP.WebApi.Controllers.Api
         /// <param name="createdAt"></param>
         /// <param name="createdBy"></param>
         /// <param name="confirmedBy"></param>
+        /// <param name="shoppingCenterId"></param>
         /// <returns></returns>
         [HttpGet("{templateType}/filter/{page:int}/{pageSize:int}")]
         [FeatureAuthorize(PermissionPropName.TemplateUpload, suffix: "Report", featureRoles: FeatureRole.View)]
@@ -54,7 +55,8 @@ namespace IERP.WebApi.Controllers.Api
             [FromQuery] long? approveDate,
             [FromQuery] long? createdAt,
             [FromQuery] Guid? createdBy,
-            [FromQuery] Guid? confirmedBy)
+            [FromQuery] Guid? confirmedBy,
+            [FromQuery] Guid? shoppingCenterId)
         {
             var response = new BaseResponse<IPagedResult<TemplateUploadResultDto>>
             {
@@ -69,7 +71,8 @@ namespace IERP.WebApi.Controllers.Api
                         ApproveDate = approveDate.HasValue ? approveDate.FromUnixTimeStamp() : null,
                         CreatedAt = createdAt.HasValue ? createdAt.FromUnixTimeStamp() : null,
                         CreatedBy = createdBy,
-                        ConfirmedBy = confirmedBy
+                        ConfirmedBy = confirmedBy,
+                        ShoppingCenterId = shoppingCenterId
                     }),
                 IsSuccess = true
             };
@@ -87,6 +90,7 @@ namespace IERP.WebApi.Controllers.Api
         /// <param name="createdAt"></param>
         /// <param name="createdBy"></param>
         /// <param name="confirmedBy"></param>
+        /// <param name="shoppingCenterId"></param>
         /// <returns></returns>
         [HttpGet("{templateType}/get-all")]
         [FeatureAuthorize(PermissionPropName.TemplateUpload, suffix: "Report", featureRoles: FeatureRole.View)]
@@ -98,7 +102,8 @@ namespace IERP.WebApi.Controllers.Api
             [FromQuery] long? approveDate,
             [FromQuery] long? createdAt,
             [FromQuery] Guid? createdBy,
-            [FromQuery] Guid? confirmedBy)
+            [FromQuery] Guid? confirmedBy,
+            [FromQuery] Guid? shoppingCenterId)
         {
             var response = new BaseResponse<TemplateUploadResultDto[]>
             {
@@ -112,7 +117,8 @@ namespace IERP.WebApi.Controllers.Api
                         ApproveDate = approveDate.HasValue ? approveDate.FromUnixTimeStamp() : null,
                         CreatedAt = createdAt.HasValue ? createdAt.FromUnixTimeStamp() : null,
                         CreatedBy = createdBy,
-                        ConfirmedBy = confirmedBy
+                        ConfirmedBy = confirmedBy,
+                        ShoppingCenterId = shoppingCenterId
                     }),
                 IsSuccess = true
             };
@@ -146,7 +152,8 @@ namespace IERP.WebApi.Controllers.Api
             [FromRoute][Required] string templateType,
             [FromForm][Required] UploadFileDto fileDto,
             [FromForm] Guid? periodId,
-            [FromForm] long? approveDate)
+            [FromForm] long? approveDate,
+            [FromQuery] Guid? shoppingCenterId)
         {
             var response = new BaseResponse<bool>
             {
@@ -156,6 +163,7 @@ namespace IERP.WebApi.Controllers.Api
                     FileDto = fileDto,
                     PeriodId = periodId,
                     ApproveDate = approveDate.HasValue ? approveDate.FromUnixTimeStamp() : null,
+                    ShoppingCenterId = shoppingCenterId
                 }),
                 IsSuccess = true
             };
