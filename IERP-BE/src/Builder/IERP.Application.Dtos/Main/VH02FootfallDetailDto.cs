@@ -13,9 +13,7 @@ namespace IERP.Application.Dtos.Main
 
         public int? TotalCustomerQty { get; set; }
 
-        public int? EntertainmentCustomerQty { get; set; }
-
-        public int? ObservatoryCustomerQty { get; set; }
+       
 
         public DictionaryItemDto Status { get; set; }
     }

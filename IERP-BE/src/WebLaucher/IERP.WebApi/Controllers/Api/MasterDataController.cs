@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using IERP.Application.Dtos.Account;
 using IERP.Application.Dtos.Common;
+using IERP.Application.Dtos.External;
 using IERP.Application.Dtos.Respose;
 using IERP.Application.Dtos.Shared;
 using IERP.Application.Infrastructure.Attributes;
@@ -116,7 +117,56 @@ namespace IERP.WebApi.Controllers.Api
             return response;
         }
 
-    
+        /// <summary>
+        /// Lấy danh sách bpc versions theo năm
+        /// </summary>
+        [Authorize]
+        [ServiceFilter(typeof(UserAcitve))]
+        [HttpGet("bpc-versions")]
+        public async Task<BaseResponse<VBPCVersionDto[]>> GetBPCVersionAsync([FromQuery][Required] int year)
+        {
+            var response = new BaseResponse<VBPCVersionDto[]>
+            {
+                Data = await _masterDataService.GetBPCVersionAsync(year),
+                IsSuccess = true
+            };
+            return response;
+        }
 
+
+        /// <summary>
+        /// Lấy danh sách KHTC13 mã công ty
+        /// </summary>
+        /// <returns></returns>
+        [Authorize]
+        [ServiceFilter(typeof(UserAcitve))]
+        [HttpGet("vcompany/get-all")]
+        public async Task<BaseResponse<VCompanyDto[]>> GetAllVCompaniesAsync()
+        {
+            var response = new BaseResponse<VCompanyDto[]>
+            {
+                Data = await _masterDataService.GetAllVCompaniesAsync(),
+                IsSuccess = true
+            };
+            return response;
+        }
+
+
+        /// <summary>
+        /// Lấy danh sách loại hoạt động chi tiết
+        /// </summary>
+        /// <returns></returns>
+        [Authorize]
+        [ServiceFilter(typeof(UserAcitve))]
+        [HttpGet("activity-details/get-all")]
+        public async Task<BaseResponse<TypeOfActivityDetailDto[]>> GetAllActionDetailAsync()
+        {
+            var response = new BaseResponse<TypeOfActivityDetailDto[]>
+            {
+                Data = await _masterDataService.GetAllActionDetailAsync(),
+                IsSuccess = true
+            };
+            return response;
+        }
     }
 }

@@ -11,6 +11,7 @@ using IERP.Application.Infrastructure.Filters;
 using IERP.Application.Interfaces;
 using IERP.Common.Constants;
 using IERP.Common.Enums;
+using IERP.Common.Models.External;
 
 namespace IERP.WebApi.Controllers.Api
 {
@@ -43,7 +44,8 @@ namespace IERP.WebApi.Controllers.Api
             [FromRoute] int page,
             [FromRoute] int pageSize,
             [FromQuery] string? searchKey,
-            [FromQuery] int? year)
+            [FromQuery] int? year,
+            [FromQuery] string? bpcVersion)
         {
             var response = new BaseResponse<IPagedResult<ReportPeriodDto>>
             {
@@ -53,7 +55,8 @@ namespace IERP.WebApi.Controllers.Api
                     {
                         SearchKey = searchKey,
                         Type = periodType,
-                        Year = year
+                        Year = year,
+                        BPCVersion = bpcVersion
                     }),
                 IsSuccess = true
             };
@@ -75,7 +78,8 @@ namespace IERP.WebApi.Controllers.Api
             [FromRoute] int page,
             [FromRoute] int pageSize,
             [FromQuery] string? searchKey,
-            [FromQuery] int? year)
+            [FromQuery] int? year,
+            [FromQuery] string? bpcVersion)
         {
             var response = new BaseResponse<IPagedResult<ReportPeriodDto>>
             {
@@ -85,14 +89,73 @@ namespace IERP.WebApi.Controllers.Api
                     {
                         SearchKey = searchKey,
                         Type = periodType,
-                        Year = year
+                        Year = year,
+                        BPCVersion = bpcVersion
                     }),
                 IsSuccess = true
             };
             return response;
         }
 
+        /// <summary>
+        /// Đóng/Mở kỳ báo cáo BCQT
+        /// </summary>
+        [HttpPut("{periodType}/change-activity")]
+        [FeatureAuthorize(PermissionPropName.ReportPeriod, prefix: "ReportPeriodOf", featureRoles: FeatureRole.Manager)]
+        public async Task<BaseResponse<bool>> ChangeActivityAsync(EntityDto dto)
+        {
+            var response = new BaseResponse<bool>
+            {
+                Data = await _reportPeriodService.ChangeActivityAsync(dto),
+                IsSuccess = true
+            };
+            return response;
+        }
 
+        /// <summary>
+        /// Đóng/Mở kỳ báo cáo KHTC
+        /// </summary>
+        [HttpPut("{periodType}/change-khtc-activity")]
+        [FeatureAuthorize(PermissionPropName.ReportPeriod, prefix: "ReportPeriodOf", featureRoles: FeatureRole.Manager)]
+        public async Task<BaseResponse<bool>> ChangeKHTCActivityAsync(EntityDto dto)
+        {
+            var response = new BaseResponse<bool>
+            {
+                Data = await _reportPeriodService.ChangeKHTCActivityAsync(dto),
+                IsSuccess = true
+            };
+            return response;
+        }
+
+        /// <summary>
+        /// Cập nhật BPCVersion cho kỳ báo cáo
+        /// </summary>
+        [HttpPut("{periodType}/change-bpc-version")]
+        [FeatureAuthorize(PermissionPropName.ReportPeriod, prefix: "ReportPeriodOf", featureRoles: FeatureRole.Manager)]
+        public async Task<BaseResponse<bool>> ChangeBPCVersionAsync(ReportPeriodBPCVersionUpdateDto dto)
+        {
+            var response = new BaseResponse<bool>
+            {
+                Data = await _reportPeriodService.ChangeBPCVersionAsync(dto),
+                IsSuccess = true
+            };
+            return response;
+        }
+
+        /// <summary>
+        /// Đóng/Mở kỳ báo cáo BCQTVH
+        /// </summary>
+        [HttpPut("{periodType}/change-bcqtvh-activity")]
+        [FeatureAuthorize(PermissionPropName.ReportPeriod, prefix: "ReportPeriodOf", featureRoles: FeatureRole.Manager)]
+        public async Task<BaseResponse<bool>> ChangeBCQTVHActivityAsync(EntityDto dto)
+        {
+            var response = new BaseResponse<bool>
+            {
+                Data = await _reportPeriodService.ChangeBCQTVHActivityAsync(dto),
+                IsSuccess = true
+            };
+            return response;
+        }
         /// <summary>
         /// Đóng/Mở kỳ báo cáo UKQKD
         /// </summary>

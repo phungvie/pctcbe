@@ -857,6 +857,19 @@ namespace IERP.Application.Services.Implementations
                 cell.CellStyle = headerStyle;
                 headerStyle.Font.Bold = true;
                 columnMaps.Add(columnHeader);
+                int startRow = 3; // Dòng bắt đầu tính tổng
+                int endRow = rowIndex;
+                int totalColumns = columnHeader.ColumnIndex; // Số lượng cột cần tính tổng (D -> F hoặc nhiều hơn)
+
+                // Gán công thức cho dòng 3
+                for (int colIndex = 4; colIndex <= totalColumns; colIndex++) // Ví dụ: Bắt đầu từ cột 4 (D)
+                {
+                    // Thiết lập công thức tổng cho từng cột tại dòng 3
+                    var formulaCell = sheet.Range[beginRow, colIndex];
+                    formulaCell.Formula = $"SUM({(startRow, colIndex)}:{(endRow, colIndex)})";
+                    formulaCell.CellStyle.HorizontalAlignment = ExcelHAlign.HAlignRight; // Canh phải cho ô
+                    formulaCell.CellStyle.Font.Bold = true; // In đậm cho ô tổng
+                }
             });
             columnMaps = columnMaps.OrderBy(x => x.ColumnIndex).ToList();
             var sumYearColumn = configColumns.FirstOrDefault(x => x.ColumnName == "SumOfYear");
@@ -972,7 +985,9 @@ namespace IERP.Application.Services.Implementations
                         sheet.Range[rowIndex, 1, rowIndex, maxRowNS].CellStyle.Font.Italic = true;
                         break;
                 };
-            }
+                
+
+                }
         }
        
 
