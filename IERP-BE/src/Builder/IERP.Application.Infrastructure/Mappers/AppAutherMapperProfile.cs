@@ -120,6 +120,7 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<ShortAppUser, AppUserDto>();
             CreateMap<DCDV03DetailQuestion, DCDV03DetailQuestionDto>();
             CreateMap<Company, CompanyDto>();
+            CreateMap<SystemEntity, SystemDto>();
             CreateMap<CFCode, CFCodeDto>()
                 .ForMember(dto => dto.ActionType, entity => entity.MapFrom(prop => prop.ActionType.ToDictionaryItemDto<CFCodeActionType>()))
                 .ForMember(dto => dto.CFType, entity => entity.MapFrom(prop => prop.CFType.ToDictionaryItemDto<CFType>()))

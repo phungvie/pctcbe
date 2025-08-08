@@ -17,7 +17,7 @@ namespace IERP.Application.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.11")
+                .HasAnnotation("ProductVersion", "7.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -123,6 +123,10 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("SystemId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("FK_SystemId");
+
                     b.Property<Guid>("UserGroupId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("FK_UserGroupId");
@@ -137,6 +141,7 @@ namespace IERP.Application.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SystemId");
                     b.HasIndex("MdTitleId");
 
                     b.HasIndex("UserGroupId");
@@ -180,11 +185,13 @@ namespace IERP.Application.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("IERP.Core.Entities.Identity.UserInfo", b =>
+            modelBuilder.Entity("IERP.Core.Entities.Identity.SystemEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Code")
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -220,6 +227,7 @@ namespace IERP.Application.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.ToTable("System", "idt");
                     b.ToTable("UserInfo", "idt");
                 });
 
@@ -386,6 +394,9 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.HasOne("IERP.Core.Entities.Identity.MdTitle", "MdTitle")
                         .WithMany()
                         .HasForeignKey("MdTitleId");
+                    b.HasOne("IERP.Core.Entities.Identity.SystemEntity", "SystemEntity")
+                        .WithMany("AppUsers")
+                        .HasForeignKey("SystemId");
 
                     b.HasOne("IERP.Identity.Entities.Identity.UserGroup", "UserGroup")
                         .WithMany("AppUsers")
@@ -398,6 +409,7 @@ namespace IERP.Application.Infrastructure.Migrations
                         .HasForeignKey("UserInfoId");
 
                     b.Navigation("MdTitle");
+                    b.Navigation("SystemEntity");
 
                     b.Navigation("UserGroup");
 
@@ -448,6 +460,11 @@ namespace IERP.Application.Infrastructure.Migrations
             modelBuilder.Entity("IERP.Core.Entities.Identity.AppUser", b =>
                 {
                     b.Navigation("UserRefreshTokens");
+                });
+
+            modelBuilder.Entity("IERP.Core.Entities.Identity.SystemEntity", b =>
+                {
+                    b.Navigation("AppUsers");
                 });
 
             modelBuilder.Entity("IERP.Identity.Entities.Identity.Module", b =>

@@ -7,6 +7,7 @@ using IERP.Common.Models.Main;
 using IERP.Core.Entities.Common;
 using IERP.Core.Entities.Identity;
 using IERP.Core.Entities.Main;
+using Microsoft.EntityFrameworkCore;
 
 namespace IERP.Common.DbContexts.Instances
 {
@@ -20,7 +21,8 @@ namespace IERP.Common.DbContexts.Instances
 
         #region common
 
-        public DbSet<ShortAppUser> AppUsers { get; set; }
+        public DbSet<SystemEntity> System { get; set; }
+		public DbSet<ShortAppUser> AppUsers { get; set; }
 
         public DbSet<ShortAppUserGroup> AppUserGroups { get; set; }
 
@@ -193,7 +195,9 @@ namespace IERP.Common.DbContexts.Instances
         #endregion Estimate Report
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
-        }
+            modelBuilder.Ignore<ShortAppUser>();
+            modelBuilder.Ignore<ShortAppUserGroup>();
+			base.OnModelCreating(modelBuilder);
+		}
     }
 }

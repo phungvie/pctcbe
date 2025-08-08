@@ -1,4 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using IERP.Common.EntityInterface;
+using IERP.Common.Models.Common;
+using IERP.Common.Models.Identity;
+using IERP.Core.Entities.Common;
+using IERP.Identity.Entities.Identity;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using IERP.Common.EntityInterface;
@@ -45,6 +50,8 @@ namespace IERP.Core.Entities.Identity
 
         [Column("FK_UserGroupId")]
         public Guid UserGroupId { get; set; }
+		[Column("FK_SystemId")]
+		public Guid? SystemId{ get; set; }
 
         public bool? HasRequireChangePassword { get; set; }
 
@@ -54,7 +61,8 @@ namespace IERP.Core.Entities.Identity
 
         [ForeignKey(nameof(UserGroupId))]
         public UserGroup UserGroup { get; set; }
-
-        public virtual ICollection<UserRefreshToken> UserRefreshTokens { get; set; }
+		[ForeignKey(nameof(SystemId))]
+		public SystemEntity SystemEntity { get; set; }
+		public virtual ICollection<UserRefreshToken> UserRefreshTokens { get; set; }
     }
 }
