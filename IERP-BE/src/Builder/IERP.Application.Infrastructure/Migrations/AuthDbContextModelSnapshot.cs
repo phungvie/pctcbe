@@ -72,6 +72,10 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2")
                         .HasColumnName("Time_call");
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -81,6 +85,9 @@ namespace IERP.Application.Infrastructure.Migrations
 
                     b.Property<int?>("Status_code")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("Time_call")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -236,6 +243,7 @@ namespace IERP.Application.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Email")
+                    b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -257,6 +265,7 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.ToTable("System", "idt");
                     b.ToTable("UserInfo", "idt");
                 }));
+                });
 
             modelBuilder.Entity("IERP.Identity.Entities.Identity.Feature", b =>
                 {

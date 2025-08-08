@@ -34,7 +34,7 @@ namespace IERP.Common.EFCore.UnitOfWork
 
         #region Get
         public IQueryable<TEntity> Query(Expression<Func<TEntity, bool>> predicate = null, params Expression<Func<TEntity, object>>[] includeProperties)
-       {
+        {
             var query = Table.AsNoTracking();
             includeProperties = includeProperties?.Distinct().ToArray();
             if (includeProperties?.Any() == true)

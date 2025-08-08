@@ -84,10 +84,10 @@ namespace IERP.Common.DbContexts.Instances
 
         public DbSet<TypeOfActivityDetail> TypeOfActivityDetails { get; set; }
 
-        #endregion common
+		#endregion common
 
 
-        public DbSet<KT02Detail> KT02Details { get; set; }
+		public DbSet<KT02Detail> KT02Details { get; set; }
 
         public DbSet<KT03Detail> KT03Details { get; set; }
 
@@ -146,8 +146,8 @@ namespace IERP.Common.DbContexts.Instances
         public DbSet<CM01Detail> CM01Details {get; set;}
         public DbSet<TQ01Detail> TQ01Details {get; set;}
 
-        #region Financial Plan
-        public DbSet<KHTC04Detail> KHTC04Details { get; set; }
+		#region Financial Plan
+		public DbSet<KHTC04Detail> KHTC04Details { get; set; }
 
         public DbSet<KHTC05Detail> KHTC05Details { get; set; }
 

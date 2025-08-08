@@ -25,6 +25,8 @@ namespace IERP.Common.Models.Common
 
         public string Name { get; set; }
 
+        public string? Code { get; set; }
+
 		public int? SortOrder { get; set; }
 	}
 }

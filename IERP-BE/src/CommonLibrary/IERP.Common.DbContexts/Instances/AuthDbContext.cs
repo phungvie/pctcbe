@@ -18,6 +18,7 @@ namespace IERP.Common.DbContexts.Instances
         public virtual DbSet<MdTitle> MdTitles { get; set; }
         public virtual DbSet<Log> Log { get; set; }
 		public virtual DbSet<Feature> Features { get; set; }
+
         public virtual DbSet<Module> Modules { get; set; }
 
         public virtual DbSet<UserGroupFeature> UserGroupFeatures { get; set; }
