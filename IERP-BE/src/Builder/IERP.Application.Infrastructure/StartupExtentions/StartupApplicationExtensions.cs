@@ -82,8 +82,10 @@ namespace IERP.Application.Infrastructure
             services.AddScoped<IIndustryQuitRatioService, IndustryQuitRatioService>();
             services.AddScoped<ISurveyResultService, SurveyResultService>();
             services.AddScoped<ICompanyService, CompanyService>();
+            services.AddScoped<ISystemService, SystemService>();
+            services.AddScoped<ILogService, LogService>();
 
-            services.AddScoped<IConnectionManager, ConnectionManager>();
+			services.AddScoped<IConnectionManager, ConnectionManager>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<IDataPermissionService, DataPermissionService>();
             services.AddScoped<IFootfallService, FootfallService>();

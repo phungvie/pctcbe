@@ -20,9 +20,11 @@
         public const string ReportEstimate = "ReportEstimate";
         public const string FinancialPlanExportHistory = "FinancialPlanExportHistory";
         public const string EstimateExportHistory = "EstimateExportHistory";
-        
+		public const string SystemManagement = "SystemManagement";
+		public const string LogManagement = "LogManagement";
 
-        public const string DCDV03Report = "DCDV03Report";
+
+		public const string DCDV03Report = "DCDV03Report";
         public const string NS01Report = "NS01Report";
         public const string VH01Report = "VH01Report";
         public const string VH02Report = "VH02Report";

@@ -60,6 +60,32 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.ToView("#TempNoQueryData", (string)null);
                 });
 
+            modelBuilder.Entity("IERP.Common.Models.Identity.Log", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Path")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status_code")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Time_call")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Log", "idt");
+                });
+
             modelBuilder.Entity("IERP.Core.Entities.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")

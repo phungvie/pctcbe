@@ -120,8 +120,12 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<ShortAppUser, AppUserDto>();
             CreateMap<DCDV03DetailQuestion, DCDV03DetailQuestionDto>();
             CreateMap<Company, CompanyDto>();
+
             CreateMap<SystemEntity, SystemDto>();
-            CreateMap<CFCode, CFCodeDto>()
+
+            CreateMap<Log, LogDto>();
+
+			CreateMap<CFCode, CFCodeDto>()
                 .ForMember(dto => dto.ActionType, entity => entity.MapFrom(prop => prop.ActionType.ToDictionaryItemDto<CFCodeActionType>()))
                 .ForMember(dto => dto.CFType, entity => entity.MapFrom(prop => prop.CFType.ToDictionaryItemDto<CFType>()))
                 .ForMember(dto => dto.CFGroup, entity => entity.MapFrom(prop => prop.CFGroup.ToDictionaryItemDto<CFGroup>()));
@@ -216,7 +220,14 @@ namespace IERP.Application.Infrastructure.Mappers
                 .ForMember(dto => dto.Date, entity => entity.MapFrom(prop => prop.Date.FromUnixTimeStamp()));
 
             CreateMap<NotificationCreateDto, Notification>();
-            CreateMap<CompanyCreateDto, Company>()
+
+			CreateMap<SystemCreateDto, SystemEntity>()
+				.ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+				.ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+			CreateMap<SystemUpdateDto, SystemEntity>()
+				.ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+				.ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+			CreateMap<CompanyCreateDto, Company>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
             CreateMap<CompanyUpdateDto, Company>()
