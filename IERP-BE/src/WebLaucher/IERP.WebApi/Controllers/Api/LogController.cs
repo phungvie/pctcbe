@@ -48,7 +48,7 @@ namespace IERP.WebApi.Controllers.Api
 		}
 
 		/// <summary>
-		/// Lấy chi tiết 
+		/// Lấy chi tiết
 		/// </summary>
 		/// <returns></returns>
 		[HttpGet("{id:Guid}")]
@@ -97,7 +97,7 @@ namespace IERP.WebApi.Controllers.Api
 		}
 
 		/// <summary>
-		/// Tạo mới 
+		/// Tạo mới
 		/// </summary>
 		/// <returns></returns>
 		[HttpPost("create")]
