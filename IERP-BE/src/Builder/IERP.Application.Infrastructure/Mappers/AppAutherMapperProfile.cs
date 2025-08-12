@@ -120,6 +120,7 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<ShortAppUser, AppUserDto>();
             CreateMap<DCDV03DetailQuestion, DCDV03DetailQuestionDto>();
             CreateMap<Company, CompanyDto>();
+            CreateMap<MdTitle, MdTitleDto>();
 
             CreateMap<SystemEntity, SystemDto>();
 
@@ -241,6 +242,10 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<CompanyUpdateDto, Company>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+                CreateMap<MdTitleCreateDto, MdTitle>()
+                    .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+                CreateMap<MdTitleUpdateDto, MdTitle>()
+                    .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
             CreateMap<CFCodeCreateDto, CFCode>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
