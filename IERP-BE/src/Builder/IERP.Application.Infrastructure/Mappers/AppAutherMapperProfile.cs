@@ -122,6 +122,9 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<Company, CompanyDto>();
             CreateMap<Department, DepartmentDto>();
             CreateMap<Division, DivisionDto>();
+            CreateMap<MdTitle, MdTitleDto>();
+            CreateMap<SystemEntity, SystemDto>();
+            CreateMap<Log, LogDto>();
             CreateMap<CFCode, CFCodeDto>()
                 .ForMember(dto => dto.ActionType, entity => entity.MapFrom(prop => prop.ActionType.ToDictionaryItemDto<CFCodeActionType>()))
                 .ForMember(dto => dto.CFType, entity => entity.MapFrom(prop => prop.CFType.ToDictionaryItemDto<CFType>()))
@@ -224,6 +227,22 @@ namespace IERP.Application.Infrastructure.Mappers
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
 
+            CreateMap<SystemCreateDto, SystemEntity>()
+            				.ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+            				.ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+            			CreateMap<SystemUpdateDto, SystemEntity>()
+            				.ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+            				.ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+                        CreateMap<LogCreateDto, Log>()
+                            .ForMember(dto => dto.Path, entity => entity.MapFrom(prop => prop.Path))
+                            .ForMember(dto => dto.Action, entity => entity.MapFrom(prop => prop.Action))
+            				.ForMember(dto => dto.Status_code, entity => entity.MapFrom(prop => prop.StatusCode));
+            			CreateMap<LogUpdateDto, Log>()
+            				.ForMember(dto => dto.Path, entity => entity.MapFrom(prop => prop.Path))
+            				.ForMember(dto => dto.Action, entity => entity.MapFrom(prop => prop.Action))
+            				.ForMember(dto => dto.Status_code, entity => entity.MapFrom(prop => prop.StatusCode));
+
+
             CreateMap<DepartmentCreateDto, Department>()
                 .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
@@ -237,6 +256,11 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<DivisionUpdateDto, Division>()
                 .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+
+                  CreateMap<MdTitleCreateDto, MdTitle>()
+                                    .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+                                CreateMap<MdTitleUpdateDto, MdTitle>()
+                                    .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
 
             CreateMap<CFCodeCreateDto, CFCode>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
