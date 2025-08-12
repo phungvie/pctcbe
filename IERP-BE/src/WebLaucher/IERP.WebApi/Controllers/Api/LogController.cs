@@ -48,6 +48,23 @@ namespace IERP.WebApi.Controllers.Api
 		}
 
 		/// <summary>
+		/// Lấy chi tiết 
+		/// </summary>
+		/// <returns></returns>
+		[HttpGet("{id:Guid}")]
+		//[FeatureAuthorize(FeatureName.CompanyManagement, featureRoles: FeatureRole.View)]
+		public async Task<BaseResponse<LogDto>> GetAsync(Guid id)
+		{
+			var data = await _logService.GetAsync(id);
+			var response = new BaseResponse<LogDto>
+			{
+				Data = data,
+				IsSuccess = true
+			};
+			return response;
+		}
+
+		/// <summary>
 		/// Xóa theo mã
 		/// </summary>
 		/// <returns></returns>
@@ -74,6 +91,38 @@ namespace IERP.WebApi.Controllers.Api
 			var response = new BaseResponse<bool>
 			{
 				Data = await _logService.DeleteAllAsync(),
+				IsSuccess = true
+			};
+			return response;
+		}
+
+		/// <summary>
+		/// Tạo mới 
+		/// </summary>
+		/// <returns></returns>
+		[HttpPost("create")]
+		//[FeatureAuthorize(FeatureName.CompanyManagement, featureRoles: FeatureRole.View)]
+		public async Task<BaseResponse<bool>> CreateAsync(LogCreateDto dto)
+		{
+			var response = new BaseResponse<bool>
+			{
+				Data = await _logService.CreateAsync(dto),
+				IsSuccess = true
+			};
+			return response;
+		}
+
+		/// <summary>
+		/// Cập nhật mã công ty nội bộ
+		/// </summary>
+		/// <returns></returns>
+		[HttpPost("update")]
+		//[FeatureAuthorize(FeatureName.CompanyManagement, featureRoles: FeatureRole.View)]
+		public async Task<BaseResponse<bool>> UpdateAsync(LogUpdateDto dto)
+		{
+			var response = new BaseResponse<bool>
+			{
+				Data = await _logService.UpdateAsync(dto),
 				IsSuccess = true
 			};
 			return response;

@@ -69,17 +69,18 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<string>("Action")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("Time_call");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<string>("Path")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status_code")
+                    b.Property<int?>("Status_code")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("Time_call")
-                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 

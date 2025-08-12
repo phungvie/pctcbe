@@ -10,8 +10,8 @@ namespace IERP.Application.Interfaces
 	{
 		Task<IPagedResult<LogDto>> FilterAsync(PagingDto pagingDto);
 		Task<LogDto> GetAsync(Guid id);
-		//Task<bool> CreateAsync(SystemCreateDto dto);
-		//Task<bool> UpdateAsync(SystemUpdateDto dto);
+		Task<bool> CreateAsync(LogCreateDto dto);
+		Task<bool> UpdateAsync(LogUpdateDto dto);
 		Task<bool> DeleteAsync(EntityDto dto);
 		Task<bool> DeleteAllAsync();
 	}

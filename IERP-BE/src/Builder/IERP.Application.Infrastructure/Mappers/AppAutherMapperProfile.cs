@@ -227,6 +227,14 @@ namespace IERP.Application.Infrastructure.Mappers
 			CreateMap<SystemUpdateDto, SystemEntity>()
 				.ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
 				.ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+            CreateMap<LogCreateDto, Log>()
+                .ForMember(dto => dto.Path, entity => entity.MapFrom(prop => prop.Path))
+                .ForMember(dto => dto.Action, entity => entity.MapFrom(prop => prop.Action))
+				.ForMember(dto => dto.Status_code, entity => entity.MapFrom(prop => prop.StatusCode));
+			CreateMap<LogUpdateDto, Log>()
+				.ForMember(dto => dto.Path, entity => entity.MapFrom(prop => prop.Path))
+				.ForMember(dto => dto.Action, entity => entity.MapFrom(prop => prop.Action))
+				.ForMember(dto => dto.Status_code, entity => entity.MapFrom(prop => prop.StatusCode));
 			CreateMap<CompanyCreateDto, Company>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));

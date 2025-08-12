@@ -94,7 +94,7 @@ namespace IERP.Application.Services.Implementations
 			var query = _LogsRepository.Query(o => o.IsDeleted == false);
 
 			var total = await query.CountAsync();
-			var logs = await query.OrderBy(x => x.Time_call)
+			var logs = await query.OrderBy(x => x.CreatedAt)
 									   .PageBy(pagingDto.PageNumber * pagingDto.PageSize, pagingDto.PageSize)
 									   .ToArrayAsync();
 
@@ -110,9 +110,38 @@ namespace IERP.Application.Services.Implementations
 			return result;
 		}
 
-		public Task<LogDto> GetAsync(Guid id)
+		public async Task<LogDto> GetAsync(Guid id)
 		{
-			throw new NotImplementedException();
+			_logger.LogInformation("Begin: GetAsync");
+			var log = await _LogsRepository.Query(o => o.Id == id).FirstOrDefaultAsync();
+			if (log == null)
+			{
+				throw new BusinessException($"Object with id = {id} not found", AppErrorCode.OBJECT_NOT_FOUND);
+			}
+			_logger.LogInformation("End: GetAsync");
+			return _mapper.Map<LogDto>(log);
+		}
+
+		public async Task<bool> CreateAsync(LogCreateDto dto)
+		{
+			_logger.LogInformation("Begin: CreateAsync");
+			var log = _mapper.Map<Log>(dto);
+			log.Id = Guid.NewGuid();
+			await _LogsRepository.InsertAsync(log);
+			_logger.LogInformation("End: CreateAsync");
+			return (await _authenUnitOfWork.CompleteAsync()) > 0;
+		}
+
+		public async Task<bool> UpdateAsync(LogUpdateDto dto)
+		{
+			_logger.LogInformation("Begin: UpdateAsync");
+			var log = await _LogsRepository.FindByIdAsync(dto.Id);
+			if (log == null)
+				throw new BusinessException($"Object with id = {dto.Id} not found", AppErrorCode.OBJECT_NOT_FOUND);
+			log = _mapper.Map(dto, log);
+			await _LogsRepository.UpdateAsync(log);
+			_logger.LogInformation("End: UpdateAsync");
+			return (await _authenUnitOfWork.CompleteAsync()) > 0;
 		}
 	}
 }
