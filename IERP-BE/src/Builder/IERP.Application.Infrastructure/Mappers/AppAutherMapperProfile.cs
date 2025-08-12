@@ -120,13 +120,9 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<ShortAppUser, AppUserDto>();
             CreateMap<DCDV03DetailQuestion, DCDV03DetailQuestionDto>();
             CreateMap<Company, CompanyDto>();
-            CreateMap<MdTitle, MdTitleDto>();
-
-            CreateMap<SystemEntity, SystemDto>();
-
-            CreateMap<Log, LogDto>();
-
-			CreateMap<CFCode, CFCodeDto>()
+            CreateMap<Department, DepartmentDto>();
+            CreateMap<Division, DivisionDto>();
+            CreateMap<CFCode, CFCodeDto>()
                 .ForMember(dto => dto.ActionType, entity => entity.MapFrom(prop => prop.ActionType.ToDictionaryItemDto<CFCodeActionType>()))
                 .ForMember(dto => dto.CFType, entity => entity.MapFrom(prop => prop.CFType.ToDictionaryItemDto<CFType>()))
                 .ForMember(dto => dto.CFGroup, entity => entity.MapFrom(prop => prop.CFGroup.ToDictionaryItemDto<CFGroup>()));
@@ -221,31 +217,27 @@ namespace IERP.Application.Infrastructure.Mappers
                 .ForMember(dto => dto.Date, entity => entity.MapFrom(prop => prop.Date.FromUnixTimeStamp()));
 
             CreateMap<NotificationCreateDto, Notification>();
-
-			CreateMap<SystemCreateDto, SystemEntity>()
-				.ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
-				.ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
-			CreateMap<SystemUpdateDto, SystemEntity>()
-				.ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
-				.ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
-            CreateMap<LogCreateDto, Log>()
-                .ForMember(dto => dto.Path, entity => entity.MapFrom(prop => prop.Path))
-                .ForMember(dto => dto.Action, entity => entity.MapFrom(prop => prop.Action))
-				.ForMember(dto => dto.Status_code, entity => entity.MapFrom(prop => prop.StatusCode));
-			CreateMap<LogUpdateDto, Log>()
-				.ForMember(dto => dto.Path, entity => entity.MapFrom(prop => prop.Path))
-				.ForMember(dto => dto.Action, entity => entity.MapFrom(prop => prop.Action))
-				.ForMember(dto => dto.Status_code, entity => entity.MapFrom(prop => prop.StatusCode));
-			CreateMap<CompanyCreateDto, Company>()
+            CreateMap<CompanyCreateDto, Company>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
             CreateMap<CompanyUpdateDto, Company>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
-                CreateMap<MdTitleCreateDto, MdTitle>()
-                    .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
-                CreateMap<MdTitleUpdateDto, MdTitle>()
-                    .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+
+            CreateMap<DepartmentCreateDto, Department>()
+                .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+                .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+            CreateMap<DepartmentUpdateDto, Department>()
+                .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+                .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+
+            CreateMap<DivisionCreateDto, Division>()
+                .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+                .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+            CreateMap<DivisionUpdateDto, Division>()
+                .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+                .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
+
             CreateMap<CFCodeCreateDto, CFCode>()
                 .ForMember(dto => dto.No, entity => entity.MapFrom(prop => prop.No.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));

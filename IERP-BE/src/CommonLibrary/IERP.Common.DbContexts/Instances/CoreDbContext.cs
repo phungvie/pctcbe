@@ -7,7 +7,6 @@ using IERP.Common.Models.Main;
 using IERP.Core.Entities.Common;
 using IERP.Core.Entities.Identity;
 using IERP.Core.Entities.Main;
-using Microsoft.EntityFrameworkCore;
 
 namespace IERP.Common.DbContexts.Instances
 {
@@ -65,6 +64,10 @@ namespace IERP.Common.DbContexts.Instances
         public DbSet<IndustryQuitRatio> IndustryQuitRatios { get; set; }
 
         public DbSet<DCDV03Detail> DCDV03Details { get; set; }
+
+        public DbSet<Department> Departments { get; set; }
+
+        public DbSet<Division> Divisions { get; set; }
 
         public DbSet<Company> Companies { get; set; }
 
@@ -147,8 +150,8 @@ namespace IERP.Common.DbContexts.Instances
         public DbSet<CM01Detail> CM01Details {get; set;}
         public DbSet<TQ01Detail> TQ01Details {get; set;}
 
-		#region Financial Plan
-		public DbSet<KHTC04Detail> KHTC04Details { get; set; }
+        #region Financial Plan
+        public DbSet<KHTC04Detail> KHTC04Details { get; set; }
 
         public DbSet<KHTC05Detail> KHTC05Details { get; set; }
 
@@ -198,7 +201,7 @@ namespace IERP.Common.DbContexts.Instances
         {
             modelBuilder.Ignore<ShortAppUser>();
             modelBuilder.Ignore<ShortAppUserGroup>();
-			base.OnModelCreating(modelBuilder);
-		}
+            base.OnModelCreating(modelBuilder);
+        }
     }
 }

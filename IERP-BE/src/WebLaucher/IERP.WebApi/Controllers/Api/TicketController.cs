@@ -99,7 +99,7 @@ namespace IERP.WebApi.Controllers.Api
         /// Xoá loại vé
         /// </summary>
         [FeatureAuthorize(FeatureName.TicketManagement, featureRoles: FeatureRole.Manager)]
-        [HttpDelete("")]
+        [HttpDelete("delete")]
         public async Task<BaseResponse<bool>> DeleteAsyncAsync(EntityDto dto)
         {
             var response = new BaseResponse<bool>

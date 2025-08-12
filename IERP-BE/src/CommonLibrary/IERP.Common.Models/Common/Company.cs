@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using IERP.Common.EntityInterface;
-using IERP.Core.Entities.Identity;
 
 namespace IERP.Common.Models.Common
 {
@@ -25,8 +24,6 @@ namespace IERP.Common.Models.Common
 
         public string Name { get; set; }
 
-        public string? Code { get; set; }
-
-		public int? SortOrder { get; set; }
-	}
+        public int? SortOrder { get; set; }
+    }
 }
