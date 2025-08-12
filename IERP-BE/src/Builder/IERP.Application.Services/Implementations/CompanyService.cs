@@ -40,7 +40,7 @@ namespace IERP.Application.Services.Implementations
         private readonly IMapper _mapper;
 
         private readonly ILogger<QuestionService> _logger;
-        
+
         private readonly IMenoryCacheManager _menoryCacheManager;
 
         private readonly IApiSession _currentSession;

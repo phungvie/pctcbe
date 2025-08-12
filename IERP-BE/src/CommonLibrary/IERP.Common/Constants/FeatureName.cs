@@ -20,11 +20,9 @@
         public const string ReportEstimate = "ReportEstimate";
         public const string FinancialPlanExportHistory = "FinancialPlanExportHistory";
         public const string EstimateExportHistory = "EstimateExportHistory";
-		public const string SystemManagement = "SystemManagement";
-		public const string LogManagement = "LogManagement";
+        
 
-
-		public const string DCDV03Report = "DCDV03Report";
+        public const string DCDV03Report = "DCDV03Report";
         public const string NS01Report = "NS01Report";
         public const string VH01Report = "VH01Report";
         public const string VH02Report = "VH02Report";
@@ -55,6 +53,8 @@
         public const string ReportKHTCCompany = "ReportKHTCCompany";
         public const string VH02FFReport = "VH02FFReport";
         public const string CompanyManagement = "CompanyManagement";
+        public const string DepartmentManagement = "DepartmentManagement";
+        public const string DivisionManagement = "DivisionManagement";
         public const string ConfigProcessData = "ConfigProcessData";
         public const string TicketManagement = "TicketManagement";
         public const string RatingCoefficientManagement = "RatingCoefficientManagement";

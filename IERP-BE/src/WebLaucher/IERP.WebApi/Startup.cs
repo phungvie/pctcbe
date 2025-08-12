@@ -1,8 +1,6 @@
 ﻿using FluentValidation.AspNetCore;
 using Hangfire;
 using HangfireBasicAuthenticationFilter;
-using Microsoft.OpenApi.Models;
-using System.Reflection;
 using IERP.Application.Infrastructure;
 using IERP.Application.Interfaces.Internal;
 using IERP.Application.Services.Hubs;
@@ -12,7 +10,6 @@ using IERP.Common.Extensions.JsonConverters;
 using IERP.Services.Implementations.Internal;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
-using System;
 using System.Reflection;
 
 namespace IERP.Web
@@ -84,21 +81,19 @@ namespace IERP.Web
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
                 c.IncludeXmlComments(xmlPath);
             });
-			services.AddDbContext<AuthDbContext>(options =>
-	            options.UseSqlServer(Configuration.GetConnectionString("AuthConnection")));
+            services.AddDbContext<AuthDbContext>(options =>
+                options.UseSqlServer(Configuration.GetConnectionString("AuthConnection")));
 
-			services.AddDbContext<CoreDbContext>(options =>
-				options.UseSqlServer(Configuration.GetConnectionString("CoreConnection")));
+            services.AddDbContext<CoreDbContext>(options =>
+                options.UseSqlServer(Configuration.GetConnectionString("CoreConnection")));
 
-			services.AddDbContext<ExternalDbContext>(options =>
-				options.UseSqlServer(Configuration.GetConnectionString("ExternalConnection")));
-
-			services.AddHangfire(x =>
+            services.AddDbContext<ExternalDbContext>(options =>
+                options.UseSqlServer(Configuration.GetConnectionString("ExternalConnection")));
+            services.AddHangfire(x =>
             {
                 x.UseSqlServerStorage(Configuration.GetConnectionString("HangfireLog"));
             });
-
-			services.AddHangfireServer();
+            services.AddHangfireServer();
         }
 
         public void Configure(IApplicationBuilder app)
