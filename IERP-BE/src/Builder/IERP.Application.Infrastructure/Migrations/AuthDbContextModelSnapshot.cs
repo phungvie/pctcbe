@@ -234,7 +234,7 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Email")
+                    b.Property<string>("Email");
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -257,7 +257,6 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.ToTable("System", "idt");
                     b.ToTable("UserInfo", "idt");
                 }));
-                });
 
             modelBuilder.Entity("IERP.Identity.Entities.Identity.Feature", b =>
                 {

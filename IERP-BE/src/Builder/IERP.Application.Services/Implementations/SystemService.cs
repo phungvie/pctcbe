@@ -37,13 +37,11 @@ namespace IERP.Application.Services.Implementations
 			IMenoryCacheManager menoryCacheManager,
 			IApiSession currentSession,
 			ILogger<SystemService> logger)
-			IApiSession currentSession)
 		{
 			_coreUnitOfWork = coreUnitOfWork;
 			_mapper = mapper;
 			_logger = logger;
 			_menoryCacheManager = menoryCacheManager;
-			_currentSession = currentSession;
 			_systemRepository = _coreUnitOfWork.GetRepository<SystemEntity>();
 		}
 

@@ -84,10 +84,11 @@ namespace IERP.Common.DbContexts.Instances
 
         public DbSet<TypeOfActivityDetail> TypeOfActivityDetails { get; set; }
 
-		#endregion common
+        #endregion common
 
+        public virtual DbSet<MdTitle> MdTitles { get; set; }
 
-		public DbSet<KT02Detail> KT02Details { get; set; }
+        public DbSet<KT02Detail> KT02Details { get; set; }
 
         public DbSet<KT03Detail> KT03Details { get; set; }
 
