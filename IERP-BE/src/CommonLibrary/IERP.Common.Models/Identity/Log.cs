@@ -10,14 +10,15 @@ using System.Threading.Tasks;
 namespace IERP.Common.Models.Identity
 {
 	[Table("Log", Schema = "idt")]
-	public class Log : IEntityBase<Guid>, ISoftDeletableEntity
+	public class Log : IEntityBase<Guid>, ISoftDeletableEntity, ICreatedDateAuditableEntity
 	{
 		[Key]
 		public Guid Id { get; set; }
 		public string? Path { get; set; }
 		public string? Action { get; set; }
-		public int Status_code { get; set; }
-		public DateTime Time_call { get; set; }
+		public int? Status_code { get; set; }
+		[Column("Time_call")]
+		public DateTime? CreatedAt { get; set; }
 		public bool IsDeleted { get ; set; }
 	}
 }

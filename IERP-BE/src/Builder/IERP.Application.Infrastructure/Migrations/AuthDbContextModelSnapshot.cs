@@ -69,6 +69,10 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<string>("Action")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("Time_call");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -77,9 +81,6 @@ namespace IERP.Application.Infrastructure.Migrations
 
                     b.Property<int?>("Status_code")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("Time_call")
-                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -125,10 +126,6 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<Guid?>("MdTitleId")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("FK_MdTitleId");
-
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
 
@@ -157,10 +154,6 @@ namespace IERP.Application.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("FK_UserGroupId");
 
-                    b.Property<Guid?>("UserInfoId")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("FK_UserInfoId");
-
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -168,11 +161,8 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("SystemId");
-                    b.HasIndex("MdTitleId");
 
                     b.HasIndex("UserGroupId");
-
-                    b.HasIndex("UserInfoId");
 
                     b.HasIndex(new[] { "Username" }, "Nidx_User_Username")
                         .IsUnique();
@@ -210,14 +200,34 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.ToTable("MdTitle", "cmn");
                 });
 
-            modelBuilder.Entity("IERP.Core.Entities.Identity.UserInfo", b =>
             modelBuilder.Entity("IERP.Core.Entities.Identity.SystemEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Code");
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("System", "idt");
+                });
+
+            modelBuilder.Entity("IERP.Core.Entities.Identity.UserInfo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -234,8 +244,7 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Email");
-                    b.Property<string>("Code")
+                    b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -254,9 +263,8 @@ namespace IERP.Application.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("System", "idt");
                     b.ToTable("UserInfo", "idt");
-                }));
+                });
 
             modelBuilder.Entity("IERP.Identity.Entities.Identity.Feature", b =>
                 {
@@ -418,9 +426,6 @@ namespace IERP.Application.Infrastructure.Migrations
 
             modelBuilder.Entity("IERP.Core.Entities.Identity.AppUser", b =>
                 {
-                    b.HasOne("IERP.Core.Entities.Identity.MdTitle", "MdTitle")
-                        .WithMany()
-                        .HasForeignKey("MdTitleId");
                     b.HasOne("IERP.Core.Entities.Identity.SystemEntity", "SystemEntity")
                         .WithMany("AppUsers")
                         .HasForeignKey("SystemId");
@@ -431,16 +436,9 @@ namespace IERP.Application.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IERP.Core.Entities.Identity.UserInfo", "UserInfo")
-                        .WithMany()
-                        .HasForeignKey("UserInfoId");
-
-                    b.Navigation("MdTitle");
                     b.Navigation("SystemEntity");
 
                     b.Navigation("UserGroup");
-
-                    b.Navigation("UserInfo");
                 });
 
             modelBuilder.Entity("IERP.Identity.Entities.Identity.Feature", b =>

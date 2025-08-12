@@ -94,7 +94,7 @@ namespace IERP.Application.Services.Implementations
             var query = _LogsRepository.Query(o => o.IsDeleted == false);
 
             var total = await query.CountAsync();
-            var logs = await query.OrderBy(x => x.Time_call)
+            var logs = await query.OrderBy(x => x.CreatedAt)
                                        .PageBy(pagingDto.PageNumber * pagingDto.PageSize, pagingDto.PageSize)
                                        .ToArrayAsync();
 
