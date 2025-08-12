@@ -3,6 +3,7 @@ using IERP.Common.EFCore;
 using IERP.Common.EFCore.DbAudits;
 using IERP.Core.Entities.Identity;
 using IERP.Identity.Entities.Identity;
+using IERP.Common.Models.Identity;
 
 namespace IERP.Common.DbContexts.Instances
 {
@@ -13,6 +14,12 @@ namespace IERP.Common.DbContexts.Instances
             IDbAuditHelper dbAuditHelper) : base(options, dbAuditHelper)
         {
         }
+
+        public virtual DbSet<UserInfo> UserInfos { get; set; }
+
+        public virtual DbSet<MdTitle> MdTitles { get; set; }
+
+        public virtual DbSet<Log> Log { get; set; }
 
         public virtual DbSet<Feature> Features { get; set; }
 
