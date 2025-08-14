@@ -2,14 +2,7 @@
 using Common.Extensions;
 using Dapper;
 using Humanizer;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Syncfusion.XlsIO;
-using Syncfusion.XlsIO.Implementation;
-using System.Data;
-using System.Globalization;
-using System.Text.RegularExpressions;
+//using DocumentFormat.OpenXml.Bibliography;
 using IERP.Application.Dtos.Common;
 using IERP.Application.Dtos.Common.Inputs;
 using IERP.Application.Dtos.Main.Inputs;
@@ -30,6 +23,14 @@ using IERP.Common.Runtime.Session;
 using IERP.Core.Entities.Common;
 using IERP.Services.Helpers;
 using IERP.Services.Implementations;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Syncfusion.XlsIO;
+using Syncfusion.XlsIO.Implementation;
+using System.Data;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace IERP.Application.Services.Implementations
 {
@@ -56,6 +57,8 @@ namespace IERP.Application.Services.Implementations
         private IRepository<XlsxWriterSPParam> _xlsxWriterSPParamRepository => _coreUnitOfWork.GetRepository<XlsxWriterSPParam>();
 
         private static readonly AppSettings _appSettings = SingletonDependency<IOptions<AppSettings>>.Instance.Value;
+
+        private IRepository<Department> _departmentsRepository => _coreUnitOfWork.GetRepository<Department>();
 
         public CompanyService(
             IUnitOfWork<CoreDbContext> coreUnitOfWork,
@@ -350,6 +353,11 @@ namespace IERP.Application.Services.Implementations
             var company = await _companiesRepository.FindByIdAsync(dto.Id);
             if (company == null)
                 throw new BusinessException($"Object with id = {dto.Id} not found", AppErrorCode.OBJECT_NOT_FOUND);
+
+            // Kiem tra co ban ghi department nao thuoc company dang hoat dong khong
+            var checkDepartment = await _departmentsRepository.Query().AnyAsync(d => d.CompanyId == company.Id && !d.IsDeleted);
+            if (checkDepartment)
+                throw new BusinessException($"At least 1 record department is active", AppErrorCode.ONE_RECORE_IS_ACTIVE);
 
             await _companiesRepository.DeleteAsync(company);
 

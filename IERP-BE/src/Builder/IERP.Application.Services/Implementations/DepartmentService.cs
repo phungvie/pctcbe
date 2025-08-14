@@ -34,6 +34,8 @@ namespace IERP.Application.Services.Implementations
 
         private IRepository<Company> _companiesRepository => _coreUnitOfWork.GetRepository<Company>();
 
+        private IRepository<Division> _divisionsRepository => _coreUnitOfWork.GetRepository<Division>();
+
         public DepartmentService(
             IUnitOfWork<CoreDbContext> coreUnitOfWork,
             IMapper mapper,
@@ -133,6 +135,11 @@ namespace IERP.Application.Services.Implementations
             if (department == null)
                 throw new BusinessException($"Object with id = {dto.Id} not found", AppErrorCode.OBJECT_NOT_FOUND);
 
+            // Kiem tra co ban ghi division nao thuoc department dang hoat dong khong
+            var checkDivision = await _divisionsRepository.Query().AnyAsync(d => d.DepartmentId == department.Id && !d.IsDeleted);
+            if (checkDivision)
+                throw new BusinessException($"At least 1 record division is active", AppErrorCode.ONE_RECORE_IS_ACTIVE);
+
             await _departmentsRepository.DeleteAsync(department);
 
             _logger.LogInformation("End: DeleteAsync");
@@ -166,5 +173,6 @@ namespace IERP.Application.Services.Implementations
             return isSuccess;
         }
 
+       
     }
 }
