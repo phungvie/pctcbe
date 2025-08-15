@@ -5,7 +5,7 @@ using IERP.Core.Entities.Identity;
 
 namespace IERP.Identity.Entities.Identity
 {
-    [Table("UserGroups", Schema = "idt")]
+    [Table("UserGroups", Schema = "idt")] 
     public class UserGroup : IFullEntity<Guid>
     {
         [Key]

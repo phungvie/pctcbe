@@ -125,6 +125,7 @@ namespace IERP.Application.Infrastructure.Mappers
             CreateMap<MdTitle, MdTitleDto>();
             CreateMap<SystemEntity, SystemDto>();
             CreateMap<Log, LogDto>();
+            CreateMap<Role, RoleDto>();
             CreateMap<CFCode, CFCodeDto>()
                 .ForMember(dto => dto.ActionType, entity => entity.MapFrom(prop => prop.ActionType.ToDictionaryItemDto<CFCodeActionType>()))
                 .ForMember(dto => dto.CFType, entity => entity.MapFrom(prop => prop.CFType.ToDictionaryItemDto<CFType>()))
@@ -257,7 +258,18 @@ namespace IERP.Application.Infrastructure.Mappers
                 .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
                 .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
 
-                  CreateMap<MdTitleCreateDto, MdTitle>()
+            CreateMap<RoleCreateDto, Role>()
+                .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+                .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()))
+                .ForMember(dto => dto.SystemId, entity => entity.MapFrom(prop => prop.SystemId))
+                .ForMember(dto => dto.CompanyId, entity => entity.MapFrom(prop => prop.CompanyId));
+            CreateMap<RoleUpdateDto, Role>()
+                .ForMember(dto => dto.Code, entity => entity.MapFrom(prop => prop.Code.Trim()))
+                .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()))
+                .ForMember(dto => dto.SystemId, entity => entity.MapFrom(prop => prop.SystemId))
+                .ForMember(dto => dto.CompanyId, entity => entity.MapFrom(prop => prop.CompanyId));
+
+            CreateMap<MdTitleCreateDto, MdTitle>()
                                     .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));
                                 CreateMap<MdTitleUpdateDto, MdTitle>()
                                     .ForMember(dto => dto.Name, entity => entity.MapFrom(prop => prop.Name.Trim()));

@@ -10,7 +10,7 @@ using IERP.Core.Entities.Identity;
 
 namespace IERP.Core.Entities.Identity
 {
-	[Table("System", Schema = "idt")]
+	[Table("[System]", Schema = "idt")]
 	public class SystemEntity : IEntityBase<Guid>, ISoftDeletableEntity
 	{
 		[Key]
