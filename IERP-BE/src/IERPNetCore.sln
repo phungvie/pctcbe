@@ -33,6 +33,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IERP.WebApi", "WebLaucher\I
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IERP.Common.Localizations", "CommonLibrary\IERP.Common.Localizations\IERP.Common.Localizations.csproj", "{D8A73EF7-1008-4D4D-81DB-39076053626D}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuthKeycloak", "AuthKeycloak\AuthKeycloak.csproj", "{ADC2372B-95D4-46D1-A443-B7E78382AAC0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -87,6 +91,10 @@ Global
 		{D8A73EF7-1008-4D4D-81DB-39076053626D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D8A73EF7-1008-4D4D-81DB-39076053626D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D8A73EF7-1008-4D4D-81DB-39076053626D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ADC2372B-95D4-46D1-A443-B7E78382AAC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ADC2372B-95D4-46D1-A443-B7E78382AAC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ADC2372B-95D4-46D1-A443-B7E78382AAC0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ADC2372B-95D4-46D1-A443-B7E78382AAC0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -104,6 +112,7 @@ Global
 		{8EE42516-66C9-4600-8C03-95F9C86FA810} = {68B76179-F0F7-4BF6-BC5D-54445265CCE2}
 		{DE3EA860-A0EF-4487-A780-533EF4A77DC6} = {29E159BE-713D-425D-970E-EE3BD5F8FA7B}
 		{D8A73EF7-1008-4D4D-81DB-39076053626D} = {CAD51D8A-8910-4618-AB05-A9C6CDE29FD0}
+		{ADC2372B-95D4-46D1-A443-B7E78382AAC0} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0EA47535-BA64-4F84-AED0-273BB1AB4774}
