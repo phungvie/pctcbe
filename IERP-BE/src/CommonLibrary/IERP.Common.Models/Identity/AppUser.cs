@@ -55,6 +55,24 @@ namespace IERP.Core.Entities.Identity
         [ForeignKey(nameof(UserGroupId))]
         public UserGroup UserGroup { get; set; }
 
+        [Column("FK_SystemId")]
+        public Guid? SystemId { get; set; }
+
+        [ForeignKey(nameof(SystemId))]
+        public SystemEntity SystemEntity { get; set; }
+
+        [Column("FK_MdTitleId")]
+        public Guid? MdTitleId { get; set; }
+
+        [ForeignKey(nameof(MdTitleId))]
+        public MdTitle? MdTitle { get; set; }
+
+        [Column("FK_UserInfoId")]
+        public Guid? UserInfoId { get; set; }
+
+        [ForeignKey(nameof(UserInfoId))]
+        public UserInfo? UserInfo { get; set; }
+
         public virtual ICollection<UserRefreshToken> UserRefreshTokens { get; set; }
     }
 }

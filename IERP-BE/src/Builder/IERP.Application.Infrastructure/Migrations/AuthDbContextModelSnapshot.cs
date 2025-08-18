@@ -17,7 +17,7 @@ namespace IERP.Application.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.14")
+                .HasAnnotation("ProductVersion", "7.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -126,6 +126,10 @@ namespace IERP.Application.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<Guid?>("MdTitleId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("FK_MdTitleId");
+
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
 
@@ -154,15 +158,23 @@ namespace IERP.Application.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("FK_UserGroupId");
 
+                    b.Property<Guid?>("UserInfoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("FK_UserInfoId");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MdTitleId");
+
                     b.HasIndex("SystemId");
 
                     b.HasIndex("UserGroupId");
+
+                    b.HasIndex("UserInfoId");
 
                     b.HasIndex(new[] { "Username" }, "Nidx_User_Username")
                         .IsUnique();
@@ -219,7 +231,7 @@ namespace IERP.Application.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("System", "idt");
+                    b.ToTable("[System]", "idt");
                 });
 
             modelBuilder.Entity("IERP.Core.Entities.Identity.UserInfo", b =>
@@ -426,6 +438,10 @@ namespace IERP.Application.Infrastructure.Migrations
 
             modelBuilder.Entity("IERP.Core.Entities.Identity.AppUser", b =>
                 {
+                    b.HasOne("IERP.Core.Entities.Identity.MdTitle", "MdTitle")
+                        .WithMany()
+                        .HasForeignKey("MdTitleId");
+
                     b.HasOne("IERP.Core.Entities.Identity.SystemEntity", "SystemEntity")
                         .WithMany("AppUsers")
                         .HasForeignKey("SystemId");
@@ -436,9 +452,17 @@ namespace IERP.Application.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("IERP.Core.Entities.Identity.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId");
+
+                    b.Navigation("MdTitle");
+
                     b.Navigation("SystemEntity");
 
                     b.Navigation("UserGroup");
+
+                    b.Navigation("UserInfo");
                 });
 
             modelBuilder.Entity("IERP.Identity.Entities.Identity.Feature", b =>

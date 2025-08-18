@@ -89,6 +89,14 @@ namespace IERP.Common.DbContexts.Instances
 
         #endregion common
 
+        public virtual DbSet<Role> Roles { get; set; }
+
+        public virtual DbSet<RoleOption> RoleOptions { get; set; }
+
+        public virtual DbSet<UserRole> UserRoles { get; set; }
+
+        public virtual DbSet<RoleRoleOption> RoleRoleOptions { get; set; }
+
         public virtual DbSet<MdTitle> MdTitles { get; set; }
 
         public DbSet<KT02Detail> KT02Details { get; set; }

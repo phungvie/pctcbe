@@ -86,6 +86,7 @@ namespace IERP.Application.Infrastructure
             services.AddScoped<IDivisionService, DivisionService>();
             services.AddScoped<IMdTitleService, MdTitleService>();
             services.AddScoped<ILogService, LogService>();
+            services.AddScoped<IRoleService, RoleService>();
 
             services.AddScoped<IConnectionManager, ConnectionManager>();
             services.AddScoped<INotificationService, NotificationService>();
