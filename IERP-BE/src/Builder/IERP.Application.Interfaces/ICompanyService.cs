@@ -11,8 +11,6 @@ namespace IERP.Application.Interfaces
 
         Task<CompanyDto> GetAsync(Guid id);
 
-        Task<bool> ImportAsync(UploadFileDto uploadFileDto);
-
         Task<bool> UpdateAsync(CompanyUpdateDto dto);
 
         Task<bool> CreateAsync(CompanyCreateDto dto);

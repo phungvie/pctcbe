@@ -17,6 +17,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/nps-criteria")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class NpsCriteriaController : BaseApiController
     {
         private readonly INpsCriteriaService _npsCriteriaService;

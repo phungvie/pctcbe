@@ -18,6 +18,7 @@ namespace IERP.WebApi.Controllers.Api
     [ApiController]
     [Authorize]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class SurveyResultController : BaseApiController
     {
         private readonly ISurveyResultService _surveyResultService;

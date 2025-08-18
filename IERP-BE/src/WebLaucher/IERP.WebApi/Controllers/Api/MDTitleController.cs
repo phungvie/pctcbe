@@ -18,6 +18,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/mdTitle")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class MDTitleController : BaseApiController
     {
         private readonly IMdTitleService _mdTitleService;

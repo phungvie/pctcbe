@@ -18,6 +18,7 @@ namespace IERP.WebApi.Controllers.Api
 {
     [Route("api/estimate")]
     [ApiController]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class EstimateController : BaseApiController
     {
         private readonly IEstimateService _estimateService;

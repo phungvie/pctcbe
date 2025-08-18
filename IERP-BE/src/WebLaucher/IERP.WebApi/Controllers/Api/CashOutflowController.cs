@@ -22,6 +22,7 @@ namespace IERP.WebApi.Controllers.Api
     [ServiceFilter(typeof(UserAcitve))]
     [ApiController]
     [Route("api/cash-outflow")]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class CashOutflowController : BaseApiController
     {
         private readonly ICashOutflowService _cashOutflowService;

@@ -19,6 +19,7 @@ namespace IERP.WebApi.Controllers.Api
     [ApiController]
     [Route("api/cfcode")]
     //[ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class CFCodeController : BaseApiController
     {
         private readonly ICFCodeService _cfCodeService;

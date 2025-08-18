@@ -19,6 +19,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/rating-coefficient")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class RatingCoefficientController : BaseApiController
     {
         private readonly IRatingCoefficientService _ratingCoefficientService;

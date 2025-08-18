@@ -17,6 +17,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/industry-quit-ratio")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class IndustryQuitRatioController : BaseApiController
     {
         private readonly IIndustryQuitRatioService _industryQuitRatioService;

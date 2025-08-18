@@ -19,6 +19,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/question")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class QuestionController : BaseApiController
     {
         private readonly IQuestionService _questionService;

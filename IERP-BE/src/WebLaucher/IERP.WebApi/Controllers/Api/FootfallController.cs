@@ -17,6 +17,7 @@ namespace IERP.WebApi.Controllers.Api
     [ApiController]
     [Authorize]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class FootfallController : BaseApiController
     {
         private readonly IFootfallService _vH02FootfallService;

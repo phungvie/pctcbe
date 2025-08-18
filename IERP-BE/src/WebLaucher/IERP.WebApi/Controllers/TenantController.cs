@@ -8,6 +8,7 @@ namespace IERP.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class TenantController : ControllerBase
     {
 

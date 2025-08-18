@@ -21,6 +21,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/config-process-data")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class ConfigProcessDataController : BaseApiController
     {
         private readonly IConfigProcessDataService _configProcessDataService;

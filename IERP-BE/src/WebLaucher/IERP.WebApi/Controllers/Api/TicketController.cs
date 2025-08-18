@@ -19,6 +19,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/ticket")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class TicketController : BaseApiController
     {
         private readonly ITicketTypeService _ticketTypeService;

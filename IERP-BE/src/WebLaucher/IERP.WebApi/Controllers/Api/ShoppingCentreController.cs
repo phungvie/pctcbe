@@ -17,6 +17,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/shopping-centre")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class ShoppingCentreController : BaseApiController
     {
         private readonly IShoppingCentreService _shoppingCentreService;

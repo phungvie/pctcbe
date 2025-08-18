@@ -17,6 +17,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/rating")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class RatingPointController : BaseApiController
     {
         private readonly IRatingPointService _ratingPointService;

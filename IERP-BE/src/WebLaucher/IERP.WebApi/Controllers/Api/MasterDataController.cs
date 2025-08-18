@@ -22,6 +22,7 @@ namespace IERP.WebApi.Controllers.Api
 {
     [ApiController]
     [Route("api/masterdata")]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class MasterDataController : BaseApiController
     {
         private readonly IMasterDataService _masterDataService;

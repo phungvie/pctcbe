@@ -18,6 +18,7 @@ namespace IERP.WebApi.Controllers.Api
 {
     [Route("api/financial-plan")]
     [ApiController]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class FinancialPlanController : BaseApiController
     {
         private readonly IFinancialPlanService _financialPlanService;

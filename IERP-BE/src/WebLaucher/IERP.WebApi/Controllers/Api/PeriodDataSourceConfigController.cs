@@ -16,6 +16,7 @@ namespace IERP.WebApi.Controllers.Api
     [Route("api/period-datasoure-config")]
     [ApiController]
     [ServiceFilter(typeof(UserAcitve))]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class PeriodDataSourceConfigController : ControllerBase
     {
         private readonly IPeriodDataSourceConfigService _periodResourceConfigService;
