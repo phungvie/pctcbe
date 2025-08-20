@@ -101,22 +101,6 @@ namespace IERP.WebApi.Controllers.Api
         }
 
         /// <summary>
-        /// Import mã công ty nội bộ
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost("import")]
-        [FeatureAuthorize(FeatureName.CompanyManagement, featureRoles: FeatureRole.Other)]
-        public async Task<BaseResponse<bool>> ImportAsync([FromForm][Required] UploadFileDto dto)
-        {
-            var response = new BaseResponse<bool>
-            {
-                Data = await _companyService.ImportAsync(dto),
-                IsSuccess = true
-            };
-            return response;
-        }
-
-        /// <summary>
         /// Tải template mã công ty nội bộ
         /// </summary>
         /// <returns></returns>

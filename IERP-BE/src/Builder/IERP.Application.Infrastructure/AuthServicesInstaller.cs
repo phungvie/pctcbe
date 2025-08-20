@@ -80,3 +80,52 @@ namespace IERP.Application.Infrastructure
         }
     }
 }
+
+//using Microsoft.AspNetCore.Authentication.JwtBearer;
+//using Microsoft.Extensions.Configuration;
+//using Microsoft.Extensions.DependencyInjection;
+//using Microsoft.IdentityModel.Tokens;
+//using System.Text;
+
+//namespace IERP.Application.Infrastructure
+//{
+//    public static class AuthenticationInstaller
+//    {
+//        public static IServiceCollection AddCustomAuthentication(this IServiceCollection services, IConfiguration configuration)
+//        {
+//            services.AddAuthentication(options =>
+//            {
+//                // Mặc định là JwtCustom
+//                options.DefaultScheme = "JwtCustom";
+//            })
+//            .AddJwtBearer("JwtCustom", options =>
+//            {
+//                // JWT mặc định của hệ thống cũ
+//                options.TokenValidationParameters = new TokenValidationParameters
+//                {
+//                    ValidateIssuer = true,
+//                    ValidateAudience = true,
+//                    ValidateLifetime = true,
+//                    ValidateIssuerSigningKey = true,
+//                    ValidIssuer = configuration["Jwt:Issuer"],       // appsettings.json
+//                    ValidAudience = configuration["Jwt:Audience"],   // appsettings.json
+//                    IssuerSigningKey = new SymmetricSecurityKey(
+//                        Encoding.UTF8.GetBytes(configuration["Jwt:SecretKey"]))
+//                };
+//            })
+//            .AddJwtBearer("Keycloak", options =>
+//            {
+//                // Keycloak
+//                options.Authority = configuration["Keycloak:Authority"]; // ví dụ: https://keycloak.mydomain.com/realms/myrealm
+//                options.Audience = configuration["Keycloak:ClientId"];   // ClientId trong Keycloak
+//                options.RequireHttpsMetadata = false;
+//            });
+
+//            return services;
+//        }
+//    }
+//}
+
+
+
+
