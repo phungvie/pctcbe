@@ -1,0 +1,44 @@
+﻿version: '3.8'
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.0
+    container_name: keycloak
+    command: start-dev
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KC_DB=mssql
+      - KC_DB_URL=jdbc:sqlserver://sqlserver:1433;encrypt=false
+      - KC_DB_USERNAME=sa
+      - KC_DB_PASSWORD=${MSSQL_PASSWORD}
+    ports:
+      - "8080:8080"
+    networks:
+      - keycloak-net
+    depends_on:
+      - sqlserver
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${MSSQL_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - sqlserver-backup:/var/opt/mssql/backup
+    networks:
+      - keycloak-net
+
+volumes:
+  sqlserver-data:
+    driver: local
+  sqlserver-backup:
+    driver: local
+
+networks:
+  keycloak-net:
+    driver: bridge

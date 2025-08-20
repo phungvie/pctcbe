@@ -1,0 +1,85 @@
+﻿version: "3.9"
+
+services:
+  api:
+    build:
+      context: ./src # Ngữ cảnh build: thư mục "src"
+      dockerfile: WebLaucher/IERP.WebApi/Dockerfile # Đường dẫn tới Dockerfile từ ngữ cảnh build
+    container_name: ierp_api
+    restart: unless-stopped
+    ports:
+      - "5092:80"
+      - "7092:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80;https://+:443
+      - ConnectionStrings__IdentityConnection=Server=db,1433;Database=IERP_BI_WEBPORTAL;User Id=sa;Password=Your_sql_pass@123;Max Pool Size=2000;MultipleActiveResultSets=true;Encrypt=False;
+      - ConnectionStrings__CoreConnection=Server=db,1433;Database=IERP_BI_WEBPORTAL;User Id=sa;Password=Your_sql_pass@123;Max Pool Size=2000;MultipleActiveResultSets=true;Encrypt=False;
+      - ConnectionStrings__HangfireLog=Server=db,1433;Database=Hangfire_Log;User Id=sa;Password=Your_sql_pass@123;Max Pool Size=2000;MultipleActiveResultSets=true;Encrypt=False;
+      - ConnectionStrings__ExternalConnection=Server=db,1433;Database=IERP_BI_DWH;User Id=sa;Password=Your_sql_pass@123;Max Pool Size=2000;MultipleActiveResultSets=true;Encrypt=False;
+      - Redis__Hosts__0__Host=redis
+      - Redis__Hosts__0__Port=6379
+      - Redis__EndPoints__0__Host=redis
+      - Redis__EndPoints__0__Port=6379
+      - Keycloak__Authority=http://keycloak:8080/realms/ierp
+      - Keycloak__ClientId=ierp-api
+      - Keycloak__RequireHttpsMetadata=false
+    depends_on:
+      - db
+      - redis
+      - keycloak
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: ierp_db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Your_sql_pass@123"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $${SA_PASSWORD} -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: ierp_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.6
+    container_name: ierp_keycloak
+    restart: unless-stopped
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/realms/master/.well-known/openid-configuration || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mssql_data:
+  redis_data:
+  keycloak_data:

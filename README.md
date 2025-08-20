@@ -1,4 +1,4 @@
-# PCTCBE
+# PORTAL
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://171.254.93.56:8040/root/pctcbe.git
+git remote add origin https://171.254.93.56:8040/root/portal.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://171.254.93.56:8040/root/pctcbe/-/settings/integrations)
+- [ ] [Set up project integrations](https://171.254.93.56:8040/root/portal/-/settings/integrations)
 
 ## Collaborate with your team
 
