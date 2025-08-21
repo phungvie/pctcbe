@@ -15,7 +15,6 @@ namespace IERP.Application.Infrastructure
             var jwtAppSettingOptions = configuration.GetSection(nameof(JwtIssuerOptions));
             var secretKey = jwtAppSettingOptions[nameof(JwtIssuerOptions.JwtKey)];
             SymmetricSecurityKey signingKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(secretKey));
-            // Configure JwtIssuerOptions
 
             var tokenValidationParameters = new TokenValidationParameters
             {
@@ -23,38 +22,36 @@ namespace IERP.Application.Infrastructure
                 ValidateIssuer = false,
                 ValidateActor = false,
                 ValidateLifetime = true,
-                //ValidateIssuer = true,
-                ValidIssuer = jwtAppSettingOptions[nameof(JwtIssuerOptions.Issuer)],
 
-                //ValidateAudience = true,
+                ValidIssuer = jwtAppSettingOptions[nameof(JwtIssuerOptions.Issuer)],
                 ValidAudience = jwtAppSettingOptions[nameof(JwtIssuerOptions.Audience)],
 
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = signingKey,
-
                 RequireExpirationTime = false,
-                //ValidateLifetime = true,
                 ClockSkew = TimeSpan.Zero,
             };
 
-            services.Configure<JwtIssuerOptions>(
-                options =>
-                {
-                    options.Issuer = jwtAppSettingOptions[nameof(JwtIssuerOptions.Issuer)];
-                    options.Audience = jwtAppSettingOptions[nameof(JwtIssuerOptions.Audience)];
-                    options.ExpirationInMinutes = jwtAppSettingOptions[nameof(JwtIssuerOptions.ExpirationInMinutes)].ParseInt();
-                    options.JwtKey = secretKey;
-                    options.SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
-                    options.TokenValidationParameters = tokenValidationParameters;
-                });
+            services.Configure<JwtIssuerOptions>(options =>
+            {
+                options.Issuer = jwtAppSettingOptions[nameof(JwtIssuerOptions.Issuer)];
+                options.Audience = jwtAppSettingOptions[nameof(JwtIssuerOptions.Audience)];
+                options.ExpirationInMinutes = jwtAppSettingOptions[nameof(JwtIssuerOptions.ExpirationInMinutes)].ParseInt();
+                options.JwtKey = secretKey;
+                options.SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
+                options.TokenValidationParameters = tokenValidationParameters;
+            });
 
             services
                 .AddAuthentication(options =>
                 {
-                    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                    // Mặc định dùng hệ thống cũ (JwtCore)
+                    options.DefaultScheme = "JwtCore";
+                    options.DefaultAuthenticateScheme = "JwtCore";
+                    options.DefaultChallengeScheme = "JwtCore";
                 })
-                .AddJwtBearer(options =>
+                // Hệ thống cũ
+                .AddJwtBearer("JwtCore", options =>
                 {
                     options.ClaimsIssuer = jwtAppSettingOptions[nameof(JwtIssuerOptions.Issuer)];
                     options.TokenValidationParameters = tokenValidationParameters;
@@ -64,7 +61,7 @@ namespace IERP.Application.Infrastructure
                         OnMessageReceived = context =>
                         {
                             var accessToken = context.Request.Query["access_token"];
-                            if (string.IsNullOrEmpty(accessToken) == false)
+                            if (!string.IsNullOrEmpty(accessToken))
                             {
                                 context.Token = accessToken;
                             }
@@ -76,56 +73,29 @@ namespace IERP.Application.Infrastructure
                             return Task.CompletedTask;
                         }
                     };
+                })
+                // Keycloak
+                .AddJwtBearer("Keycloak", options =>
+                {
+                    options.Authority = configuration["Keycloak:Authority"];
+                    options.Audience = configuration["Keycloak:ClientId"];
+                    options.RequireHttpsMetadata = false;
+
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnMessageReceived = context =>
+                        {
+                            var accessToken = context.Request.Query["access_token"];
+                            if (!string.IsNullOrEmpty(accessToken))
+                            {
+                                context.Token = accessToken;
+                            }
+                            return Task.CompletedTask;
+                        }
+                    };
                 });
+
+            services.AddAuthorization();
         }
     }
 }
-
-//using Microsoft.AspNetCore.Authentication.JwtBearer;
-//using Microsoft.Extensions.Configuration;
-//using Microsoft.Extensions.DependencyInjection;
-//using Microsoft.IdentityModel.Tokens;
-//using System.Text;
-
-//namespace IERP.Application.Infrastructure
-//{
-//    public static class AuthenticationInstaller
-//    {
-//        public static IServiceCollection AddCustomAuthentication(this IServiceCollection services, IConfiguration configuration)
-//        {
-//            services.AddAuthentication(options =>
-//            {
-//                // Mặc định là JwtCustom
-//                options.DefaultScheme = "JwtCustom";
-//            })
-//            .AddJwtBearer("JwtCustom", options =>
-//            {
-//                // JWT mặc định của hệ thống cũ
-//                options.TokenValidationParameters = new TokenValidationParameters
-//                {
-//                    ValidateIssuer = true,
-//                    ValidateAudience = true,
-//                    ValidateLifetime = true,
-//                    ValidateIssuerSigningKey = true,
-//                    ValidIssuer = configuration["Jwt:Issuer"],       // appsettings.json
-//                    ValidAudience = configuration["Jwt:Audience"],   // appsettings.json
-//                    IssuerSigningKey = new SymmetricSecurityKey(
-//                        Encoding.UTF8.GetBytes(configuration["Jwt:SecretKey"]))
-//                };
-//            })
-//            .AddJwtBearer("Keycloak", options =>
-//            {
-//                // Keycloak
-//                options.Authority = configuration["Keycloak:Authority"]; // ví dụ: https://keycloak.mydomain.com/realms/myrealm
-//                options.Audience = configuration["Keycloak:ClientId"];   // ClientId trong Keycloak
-//                options.RequireHttpsMetadata = false;
-//            });
-
-//            return services;
-//        }
-//    }
-//}
-
-
-
-
