@@ -1,11 +1,9 @@
-﻿version: "3.9"
-
-services:
+﻿services:
   api:
     build:
       context: ./src # thư mục src chứa solution
       dockerfile: WebLaucher/IERP.WebApi/Dockerfile # Dockerfile của WebApi
-    container_name: ierp_api
+    container_name: gele_api
     restart: unless-stopped
     ports:
       - "5092:80" # chỉ expose http
@@ -20,16 +18,16 @@ services:
       - Redis__Hosts__0__Port=6379
       - Redis__EndPoints__0__Host=redis
       - Redis__EndPoints__0__Port=6379
-      - Keycloak__Authority=http://keycloak:8080/realms/ierp
-      - Keycloak__ClientId=ierp-api
+      - Keycloak__Authority=http://171.254.94.233:8088/realms/geleximco
+      - Keycloak__ClientId=gele-api
+      - Keycloak__ClientSecret=KorSfPjyvSojKRlZ1tDNVLtRvOTVvOLP
       - Keycloak__RequireHttpsMetadata=false
     depends_on:
       - redis
-      - keycloak
 
   redis:
     image: redis:7
-    container_name: ierp_redis
+    container_name: gele_redis
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -42,24 +40,5 @@ services:
       timeout: 3s
       retries: 5
 
-  keycloak:
-    image: quay.io/keycloak/keycloak:25.0.6
-    container_name: ierp_keycloak
-    restart: unless-stopped
-    command: start-dev
-    environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-    ports:
-      - "8080:8080"
-    volumes:
-      - keycloak_data:/opt/keycloak/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/realms/master/.well-known/openid-configuration || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 20
-
 volumes:
   redis_data:
-  keycloak_data:
