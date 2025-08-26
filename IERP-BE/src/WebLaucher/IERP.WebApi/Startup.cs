@@ -2,12 +2,16 @@
 using Hangfire;
 using HangfireBasicAuthenticationFilter;
 using IERP.Application.Infrastructure;
+using IERP.Application.Interfaces;
 using IERP.Application.Interfaces.Internal;
 using IERP.Application.Services.Hubs;
+using IERP.Application.Services.Implementations;
 using IERP.Common.DbContexts.Instances;
 using IERP.Common.Dependency;
 using IERP.Common.Extensions.JsonConverters;
 using IERP.Services.Implementations.Internal;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
@@ -34,6 +38,25 @@ namespace IERP.Web
 
             services.RegisterCoreInfrastructure(Configuration);
             services.AddDatabaseDeveloperPageExceptionFilter();
+
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.Authority = Configuration["Keycloak:Authority"];
+                options.Audience = Configuration["Keycloak:ClientId"];
+                options.RequireHttpsMetadata =
+                    Convert.ToBoolean(Configuration["Keycloak:RequireHttpsMetadata"]);
+            });
+
+            // HttpClient để gọi Keycloak xin token
+            services.AddHttpClient<IKeycloakAuthService, KeycloakAuthService>();
+
+            services.AddAuthorization(options =>
+            {
+                options.DefaultPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .Build();
+            });
 
             ServiceLocator.SetLocatorProvider(services.BuildServiceProvider);
             services.AddMvc(option => option.EnableEndpointRouting = false);

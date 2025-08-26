@@ -69,6 +69,7 @@ namespace IERP.Application.Infrastructure
             services.AddScoped<IMenoryCacheManager, MenoryCacheManager>();
             services.AddScoped<IRedisCacheProvider, RedisCacheProvider>();
             services.AddScoped<INumberingService, NumberingService>();
+            services.AddScoped<IKeycloakAuthService, KeycloakAuthService>();
 
             services.AddScoped<IMasterDataService, MasterDataService>();
             services.AddScoped<IUserService, UserService>();
