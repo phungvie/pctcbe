@@ -69,30 +69,41 @@ namespace IERP.WebApi.Controllers.Api
             return new BaseResponse<KeycloakTokenResponseDto>(tokenResponse, true);
         }
 
-        //[HttpPost("refresh-token")]
-        //public async Task<BaseResponse<RefreshTokenDto>> RefreshTokenAsync(RefreshTokenRequest refreshTokenRequest)
-        //{
-        //    var validateRefreshTokenResponse = await _tokenService.ValidateRefreshTokenAsync(refreshTokenRequest);
-        //    if (!validateRefreshTokenResponse.IsSuccess)
-        //    {
-        //        return new BaseResponse<RefreshTokenDto>()
-        //        {
-        //            IsSuccess = false,
-        //            Error = validateRefreshTokenResponse.Error
-        //        };
-        //    }
-        //    var tokenResponse = await _tokenService.GenerateTokensAsync(validateRefreshTokenResponse.UserId, validateRefreshTokenResponse.TokenInstanceId);
-        //    var response = new BaseResponse<RefreshTokenDto>
-        //    {
-        //        Data = new RefreshTokenDto()
-        //        {
-        //            AccessToken = tokenResponse.Item1,
-        //            RefreshToken = tokenResponse.Item2
-        //        },
-        //        IsSuccess = true
-        //    };
-        //    return response;
-        //}
+        [HttpPost("refresh-token-keycloak")]
+        public async Task<BaseResponse<RefreshTokenDto>> RefreshTokenAsync(RefreshTokenRequest refreshTokenRequest)
+        {
+            try
+            {
+                var tokenResponse = await _keycloakAuthService.RefreshTokenKeyCloakAsync(refreshTokenRequest.RefreshToken);
+
+                if (tokenResponse == null || string.IsNullOrEmpty(tokenResponse.AccessToken))
+                {
+                    return new BaseResponse<RefreshTokenDto>
+                    {
+                        IsSuccess = false,
+                        Error = new Error("Invalid refresh token", AppErrorCode.INVALID_GRANT)
+                    };
+                }
+
+                return new BaseResponse<RefreshTokenDto>
+                {
+                    IsSuccess = true,
+                    Data = new RefreshTokenDto
+                    {
+                        AccessToken = tokenResponse.AccessToken,
+                        RefreshToken = tokenResponse.RefreshToken
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BaseResponse<RefreshTokenDto>
+                {
+                    IsSuccess = false,
+                    Error = new Error(ex.Message, AppErrorCode.INTERNAL_SERVER_ERROR)
+                };
+            }
+        }
 
         //[Authorize]
         //[HttpPost("logout")]
@@ -135,16 +146,20 @@ namespace IERP.WebApi.Controllers.Api
         /// <summary>
         /// Thay đổi mật khẩu người dùng
         /// </summary>
-        //[Authorize]
-        //[HttpPut("change-password")]
-        //public async Task<BaseResponse<bool>> ChangePasswordAsync(UserUpdatePassword dto)
-        //{
-        //    var response = new BaseResponse<bool>
-        //    {
-        //        Data = await _userService.ChangePasswordAsync(dto),
-        //        IsSuccess = true
-        //    };
-        //    return response;
-        //}
+        [Authorize]
+        [HttpPut("change-password-keycloak")]
+        public async Task<BaseResponse<bool>> ChangePasswordAsync(UserUpdatePassword dto)
+        {
+            var userId = User.FindFirst("sub")?.Value;
+            var userName = User.FindFirst("preferred_username")?.Value;
+
+            var isSuccess = await _keycloakAuthService.ChangePasswordKeyCloakAsync(userId, userName, dto.OldPassword, dto.Password);
+
+            return new BaseResponse<bool>
+            {
+                Data = isSuccess,
+                IsSuccess = true
+            };
+        }
     }
 }

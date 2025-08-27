@@ -1,9 +1,12 @@
 ﻿using IERP.Application.Dtos.Account;
 using IERP.Application.Interfaces;
+using IERP.Common.Enums;
+using IERP.Common.Exceptions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
@@ -132,7 +135,8 @@ namespace IERP.Application.Services.Implementations
 
             return new KeycloakTokenResponseDto
             {
-                access_token = newAccessToken,
+                //access_token = newAccessToken,
+                access_token = token.access_token,
                 expires_in = token.expires_in,
                 refresh_expires_in = token.refresh_expires_in,
                 refresh_token = token.refresh_token,
@@ -145,8 +149,6 @@ namespace IERP.Application.Services.Implementations
         }
 		private string GenerateCustomJwt(SimplifiedTokenDto payload)
 		{
-			
-
 			var claims = new List<Claim>();
 
 			// add claims nếu có giá trị
@@ -202,6 +204,77 @@ namespace IERP.Application.Services.Implementations
 			return new JwtSecurityTokenHandler().WriteToken(token);
 		}
 
+        public async Task<RefreshTokenDto> RefreshTokenKeyCloakAsync(string refreshToken)
+        {
+            var clientId = _configuration["KeycloakAuth:ClientId"];
+            var clientSecret = _configuration["KeycloakAuth:ClientSecret"];
+            var authority = _configuration["KeycloakAuth:Authority"];
 
-	}
+            var request = new HttpRequestMessage(HttpMethod.Post, $"{authority}/protocol/openid-connect/token");
+            var content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+                ["grant_type"] = "refresh_token",
+                ["refresh_token"] = refreshToken
+            });
+            request.Content = content;
+
+            var response = await _httpClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode) return null;
+
+            var json = await response.Content.ReadAsStringAsync();
+
+            using var doc = JsonDocument.Parse(json);
+            var accessToken = doc.RootElement.GetProperty("access_token").GetString();
+            var newRefreshToken = doc.RootElement.GetProperty("refresh_token").GetString();
+
+            return new RefreshTokenDto
+            {
+                AccessToken = accessToken ?? "",
+                RefreshToken = newRefreshToken ?? ""
+            }; 
+        }
+
+        public async Task<bool> ChangePasswordKeyCloakAsync(string userId,string userName, string oldPassword, string newPassword)
+        {
+            var authority = _configuration["KeycloakAuth:Authority"];
+            var clientId = _configuration["KeycloakAuth:ClientId"];
+            var clientSecret = _configuration["KeycloakAuth:ClientSecret"];
+
+            // B1: Lấy access token bằng mật khẩu cũ
+            var loginContent = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+                ["grant_type"] = "password",
+                ["username"] = userName,
+                ["password"] = oldPassword
+            });
+
+            var loginResponse = await _httpClient.PostAsync($"{authority}/protocol/openid-connect/token", loginContent);
+            if (!loginResponse.IsSuccessStatusCode)
+            {
+                throw new Exception("Old password is incorrect!");
+            }
+
+            var loginJson = await loginResponse.Content.ReadAsStringAsync();
+            var userToken = JsonDocument.Parse(loginJson).RootElement.GetProperty("access_token").GetString();
+
+            // B2: Gọi API đổi mật khẩu qua account service
+            var payload = new
+            {
+                currentPassword = oldPassword,
+                newPassword = newPassword
+            };
+
+            var request = new HttpRequestMessage(HttpMethod.Put, $"{authority}/account/credentials/password");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", userToken);
+            request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+            var response = await _httpClient.SendAsync(request);
+            return response.IsSuccessStatusCode;
+        }
+
+    }
 }
