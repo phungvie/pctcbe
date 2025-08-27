@@ -21,7 +21,6 @@ namespace IERP.WebApi.Controllers.Api
 	[Route("api/system")]
 	[ApiController]
 	[ServiceFilter(typeof(UserAcitve))]
-    [ApiExplorerSettings(IgnoreApi = true)]
     public class SystemController : ControllerBase
 	{
 		private readonly ISystemService _systemService;

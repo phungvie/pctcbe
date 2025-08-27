@@ -2,8 +2,12 @@
 using IERP.Application.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 
 namespace IERP.Application.Services.Implementations
@@ -85,8 +89,30 @@ namespace IERP.Application.Services.Implementations
             // decode access_token để lấy user info
             var handler = new JwtSecurityTokenHandler();
             var jwtToken = handler.ReadJwtToken(token.access_token);
+			var roles = jwtToken.Claims
+				.Where(c => c.Type == "roles")
+				.Select(c => c.Value)
+				.ToList();
+			// build token gọn
+			var simplifiedToken = new SimplifiedTokenDto
+			{
+				iss = jwtToken.Issuer,
+				sub = jwtToken.Subject,
+				user_code = jwtToken.Claims.FirstOrDefault(c => c.Type == "user_code")?.Value ?? "",
+				preferred_username = jwtToken.Claims.FirstOrDefault(c => c.Type == "preferred_username")?.Value ?? "",
+				email = jwtToken.Claims.FirstOrDefault(c => c.Type == "email")?.Value ?? "",
+				org_id = jwtToken.Claims.FirstOrDefault(c => c.Type == "org_id")?.Value ?? "",
+				system = jwtToken.Claims.FirstOrDefault(c => c.Type == "system")?.Value ?? "",
+				roles = roles,
+				iat = long.TryParse(jwtToken.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Iat)?.Value, out var iatVal)
+			            ? iatVal : DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+				exp = long.TryParse(jwtToken.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Exp)?.Value, out var expVal)
+			            ? expVal : DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds()
+			};
 
-            foreach (var claim in jwtToken.Claims)
+			var newAccessToken = GenerateCustomJwt(simplifiedToken);
+
+			foreach (var claim in jwtToken.Claims)
             {
                 _logger.LogInformation("Claim: {Type} = {Value}", claim.Type, claim.Value);
             }
@@ -106,18 +132,76 @@ namespace IERP.Application.Services.Implementations
 
             return new KeycloakTokenResponseDto
             {
-                access_token = token.access_token,
+                access_token = newAccessToken,
                 expires_in = token.expires_in,
                 refresh_expires_in = token.refresh_expires_in,
                 refresh_token = token.refresh_token,
                 token_type = token.token_type,
-                scope = token.scope,
-                system = "HRM",
+				scope = token.scope,
+				roles = roles,
+				system = token.system,
                 user = userInfo
             };
         }
+		private string GenerateCustomJwt(SimplifiedTokenDto payload)
+		{
+			
+
+			var claims = new List<Claim>();
+
+			// add claims nếu có giá trị
+			if (!string.IsNullOrWhiteSpace(payload.sub))
+				claims.Add(new Claim(JwtRegisteredClaimNames.Sub, payload.sub));
+
+			if (!string.IsNullOrWhiteSpace(payload.iss))
+				claims.Add(new Claim(JwtRegisteredClaimNames.Iss, payload.iss));
+
+			if (!string.IsNullOrWhiteSpace(payload.user_code))
+				claims.Add(new Claim("user_code", payload.user_code));
+
+			if (!string.IsNullOrWhiteSpace(payload.preferred_username))
+				claims.Add(new Claim("preferred_username", payload.preferred_username));
+
+			if (!string.IsNullOrWhiteSpace(payload.email))
+				claims.Add(new Claim("email", payload.email));
+
+			if (!string.IsNullOrWhiteSpace(payload.org_id))
+				claims.Add(new Claim("org_id", payload.org_id));
+
+			if (!string.IsNullOrWhiteSpace(payload.system))
+				claims.Add(new Claim("system", payload.system));
+
+            // roles
+            if (payload.roles != null)
+            {
+                foreach (var role in payload.roles.Where(r => !string.IsNullOrWhiteSpace(r)))
+                {
+                    claims.Add(new Claim("roles", role));
+                }
+            }
+
+            var now = DateTimeOffset.UtcNow;
+			var iat = payload.iat > 0 ? DateTimeOffset.FromUnixTimeSeconds(payload.iat) : now;
+			var exp = payload.exp > 0 ? DateTimeOffset.FromUnixTimeSeconds(payload.exp) : now.AddMinutes(5);
+
+			claims.Add(new Claim(JwtRegisteredClaimNames.Iat, iat.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64));
+			claims.Add(new Claim(JwtRegisteredClaimNames.Exp, exp.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64));
+
+			var expires = payload.exp > 0
+				? DateTimeOffset.FromUnixTimeSeconds(payload.exp).UtcDateTime
+				: DateTime.UtcNow.AddMinutes(5);
+
+			var token = new JwtSecurityToken(
+				issuer: payload.iss,
+				audience: "gele-api",
+				claims: claims,
+				notBefore: DateTime.UtcNow,
+				expires: expires
+			);
+
+			return new JwtSecurityTokenHandler().WriteToken(token);
+		}
 
 
-
-    }
+	}
 }
