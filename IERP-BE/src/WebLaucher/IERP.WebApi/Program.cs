@@ -7,6 +7,7 @@ namespace IERP.Web
     {
         public static void Main(string[] args)
         {
+            Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
             var cultureInfo = new CultureInfo("en-GB");
             CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
             CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
@@ -56,33 +57,35 @@ namespace IERP.Web
         private static void ApplySyncfusionLicense(IConfiguration configuration)
         {
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(configuration["LibraryLicenses:Syncfusion"]);
-            if (!Syncfusion.Licensing.SyncfusionLicenseProvider.ValidateLicense(Syncfusion.Licensing.Platform.ASPNETCore, out var licenseErrorMessage))
+            if (!Syncfusion.Licensing.SyncfusionLicenseProvider.ValidateLicense(
+                    Syncfusion.Licensing.Platform.ASPNETCore, out var licenseErrorMessage))
             {
-                throw new Exception($"Failed to apply license for syncfusion library. Reason:{Environment.NewLine}{licenseErrorMessage}");
+                throw new Exception(
+                    $"Failed to apply license for syncfusion library. Reason:{Environment.NewLine}{licenseErrorMessage}");
             }
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
-                 .ConfigureAppConfiguration((hostContext, configApp) =>
-                 {
-                     var configurationRoot = configApp.Build();
+                .ConfigureAppConfiguration((hostContext, configApp) =>
+                {
+                    var configurationRoot = configApp.Build();
 
-                     configApp.AddJsonFile("serilog.json", optional: true, reloadOnChange: true);
+                    configApp.AddJsonFile("serilog.json", optional: true, reloadOnChange: true);
 
-                     var env = hostContext.HostingEnvironment;
+                    var env = hostContext.HostingEnvironment;
 
-                     configApp.AddJsonFile($"serilog.{env.EnvironmentName}.json", optional: true, reloadOnChange: true);
+                    configApp.AddJsonFile($"serilog.{env.EnvironmentName}.json", optional: true, reloadOnChange: true);
 
-                     if (env.IsDevelopment())
-                     {
-                         configApp.AddUserSecrets<Startup>(true);
-                     }
+                    if (env.IsDevelopment())
+                    {
+                        configApp.AddUserSecrets<Startup>(true);
+                    }
 
-                     //configurationRoot.AddAzureKeyVaultConfiguration(configApp);
-                     configApp.AddEnvironmentVariables();
-                     configApp.AddCommandLine(args);
-                 })
+                    //configurationRoot.AddAzureKeyVaultConfiguration(configApp);
+                    configApp.AddEnvironmentVariables();
+                    configApp.AddCommandLine(args);
+                })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.ConfigureKestrel(options => options.AddServerHeader = false);

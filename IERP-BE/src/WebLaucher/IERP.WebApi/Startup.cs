@@ -39,14 +39,14 @@ namespace IERP.Web
             services.RegisterCoreInfrastructure(Configuration);
             services.AddDatabaseDeveloperPageExceptionFilter();
 
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
-            {
-                options.Authority = Configuration["Keycloak:Authority"];
-                options.Audience = Configuration["Keycloak:ClientId"];
-                options.RequireHttpsMetadata =
-                    Convert.ToBoolean(Configuration["Keycloak:RequireHttpsMetadata"]);
-            });
+            // services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            // .AddJwtBearer(options =>
+            // {
+            //     options.Authority = Configuration["Keycloak:Authority"];
+            //     options.Audience = Configuration["Keycloak:ClientId"];
+            //     options.RequireHttpsMetadata =
+            //         Convert.ToBoolean(Configuration["Keycloak:RequireHttpsMetadata"]);
+            // });
 
             // HttpClient để gọi Keycloak xin token
             services.AddHttpClient<IKeycloakAuthService, KeycloakAuthService>();
