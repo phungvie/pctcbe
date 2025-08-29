@@ -50,6 +50,8 @@ namespace IERP.Web
 
             // HttpClient để gọi Keycloak xin token
             services.AddHttpClient<IKeycloakAuthService, KeycloakAuthService>();
+            
+            services.AddSingleton<IKeycloakAdminTokenService, KeycloakAdminTokenService>();
 
             services.AddAuthorization(options =>
             {
