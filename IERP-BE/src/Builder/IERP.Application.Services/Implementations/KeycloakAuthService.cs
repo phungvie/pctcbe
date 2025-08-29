@@ -241,9 +241,10 @@ namespace IERP.Application.Services.Implementations
             var authority = _configuration["KeycloakAuth:Authority"];
             var clientId = _configuration["KeycloakAuth:ClientId"];
             var clientSecret = _configuration["KeycloakAuth:ClientSecret"];
+			var realm = _configuration["KeycloakAuth:Realm"];
 
-            // B1: Lấy access token bằng mật khẩu cũ
-            var loginContent = new FormUrlEncodedContent(new Dictionary<string, string>
+			// B1: Lấy access token bằng mật khẩu cũ
+			var loginContent = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["client_id"] = clientId,
                 ["client_secret"] = clientSecret,
@@ -252,29 +253,26 @@ namespace IERP.Application.Services.Implementations
                 ["password"] = oldPassword
             });
 
-            var loginResponse = await _httpClient.PostAsync($"{authority}/protocol/openid-connect/token", loginContent);
-            if (!loginResponse.IsSuccessStatusCode)
-            {
-                throw new Exception("Old password is incorrect!");
-            }
+			var tokenResponse = await _httpClient.PostAsync($"{authority}/protocol/openid-connect/token", loginContent);
+			var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+			var adminToken = JsonDocument.Parse(tokenJson).RootElement.GetProperty("access_token").GetString();
 
-            var loginJson = await loginResponse.Content.ReadAsStringAsync();
-            var userToken = JsonDocument.Parse(loginJson).RootElement.GetProperty("access_token").GetString();
+			// B2: Gọi API reset password
+			var payload = new
+			{
+				type = "password",
+				value = newPassword,
+				temporary = false
+			};
 
-            // B2: Gọi API đổi mật khẩu qua account service
-            var payload = new
-            {
-                currentPassword = oldPassword,
-                newPassword = newPassword
-            };
+			var req = new HttpRequestMessage(HttpMethod.Put,
+				$"{authority}/admin/realms/geleximco/users/{userId}/reset-password");
+			req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
+			req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
-            var request = new HttpRequestMessage(HttpMethod.Put, $"{authority}/account/credentials/password");
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", userToken);
-            request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-            var response = await _httpClient.SendAsync(request);
-            return response.IsSuccessStatusCode;
-        }
+			var resp = await _httpClient.SendAsync(req);
+			return resp.IsSuccessStatusCode;
+		}
 
     }
 }
