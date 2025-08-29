@@ -10,6 +10,7 @@ using IERP.Common.Dependency;
 using IERP.Common.Enums;
 using IERP.Common.Exceptions;
 using IERP.Common.Runtime;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -150,10 +151,12 @@ namespace IERP.WebApi.Controllers.Api
         [HttpPut("change-password-keycloak")]
         public async Task<BaseResponse<bool>> ChangePasswordAsync(UserUpdatePassword dto)
         {
-            var userId = User.FindFirst("sub")?.Value;
-            var userName = User.FindFirst("preferred_username")?.Value;
+//            var userId = User.FindFirst("sub")?.Value;
+//            var userName = User.FindFirst("preferred_username")?.Value;
 
-            var isSuccess = await _keycloakAuthService.ChangePasswordKeyCloakAsync(userId, userName, dto.OldPassword, dto.Password);
+            var userToken = await HttpContext.GetTokenAsync("access_token");
+            
+            var isSuccess = await _keycloakAuthService.ChangePasswordKeyCloakAsync(userToken, dto.OldPassword, dto.Password);
 
             return new BaseResponse<bool>
             {

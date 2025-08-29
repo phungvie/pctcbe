@@ -236,45 +236,22 @@ namespace IERP.Application.Services.Implementations
             }; 
         }
 
-		public async Task<bool> ChangePasswordKeyCloakAsync(string userId, string userName, string oldPassword, string newPassword)
+		public async Task<bool> ChangePasswordKeyCloakAsync(string userToken, string oldPassword, string newPassword)
 		{
-			var authority = _configuration["Keycloak:Authority"];
-			var clientId = _configuration["Keycloak:ClientId"];
-			var clientSecret = _configuration["Keycloak:ClientSecret"];
+			var authority = _configuration["KeycloakAuth:Authority"];
+//			var realm = _configuration["KeycloakAuth:Realm"];
+//			var clientId = _configuration["KeycloakAuth:ClientId"];
+//			var clientSecret = _configuration["KeycloakAuth:ClientSecret"];
 
-			// Lấy access token bằng mật khẩu cũ
-			var loginParams = new Dictionary<string, string>
-			{
-				["client_id"] = clientId,
-				["grant_type"] = "password",
-				["username"] = userName,
-				["password"] = oldPassword
-			};
+			var url = $"{authority}/account/credentials/password";
 
-			if (!string.IsNullOrEmpty(clientSecret))
-			{
-				loginParams["client_secret"] = clientSecret;
-			}
-
-			var loginContent = new FormUrlEncodedContent(loginParams);
-			var loginResponse = await _httpClient.PostAsync($"{authority}/protocol/openid-connect/token", loginContent);
-			if (!loginResponse.IsSuccessStatusCode)
-			{
-				var err = await loginResponse.Content.ReadAsStringAsync();
-				throw new Exception($"Old password is incorrect! {err}");
-			}
-
-			var loginJson = await loginResponse.Content.ReadAsStringAsync();
-			var userToken = JsonDocument.Parse(loginJson).RootElement.GetProperty("access_token").GetString();
-
-			// Gọi API đổi mật khẩu qua account service
 			var payload = new
 			{
 				currentPassword = oldPassword,
 				newPassword = newPassword
 			};
 
-			var request = new HttpRequestMessage(HttpMethod.Post, $"{authority}/account/credentials/password");
+			var request = new HttpRequestMessage(HttpMethod.Put, url);
 			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", userToken);
 			request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 

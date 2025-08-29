@@ -13,6 +13,6 @@ namespace IERP.Application.Interfaces
 
         Task<RefreshTokenDto> RefreshTokenKeyCloakAsync(string refreshToken);
 
-        Task<bool> ChangePasswordKeyCloakAsync(string userId, string userName, string oldPassword, string newPassword);
+        Task<bool> ChangePasswordKeyCloakAsync(string userToken, string oldPassword, string newPassword);
     }
 }
