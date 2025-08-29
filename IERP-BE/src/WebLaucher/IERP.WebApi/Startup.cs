@@ -40,43 +40,7 @@ using System.Reflection;
                 services.RegisterCoreInfrastructure(Configuration);
                 services.AddDatabaseDeveloperPageExceptionFilter();
 
-			//services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-			//.AddJwtBearer(options =>
-			//{
-			//    options.Authority = Configuration["Keycloak:Authority"];
-			//    options.Audience = Configuration["Keycloak:ClientId"];
-			//    options.RequireHttpsMetadata =
-			//        Convert.ToBoolean(Configuration["Keycloak:RequireHttpsMetadata"]);
-			//});
-
-			//services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-			//             .AddJwtBearer(options =>
-			//             {
-			//              options.Authority = $"{Configuration["Keycloak:BaseUrl"]}/realms/{Configuration["Keycloak:Realm"]}";
-			//              options.RequireHttpsMetadata = false;
-			//              options.TokenValidationParameters = new TokenValidationParameters
-			//              {
-			//               ValidateAudience = true,
-			//               ValidAudience = Configuration["Keycloak:ClientId"],
-			//               ValidateIssuer = true,
-			//               ValidIssuer = $"{Configuration["Keycloak:BaseUrl"]}/realms/{Configuration["Keycloak:Realm"]}"
-			//              };
-			//             });
-			services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-	            .AddJwtBearer(options =>
-	            {
-		            options.Authority = Configuration["KeycloakAuth:Authority"];
-		            options.RequireHttpsMetadata = false;
-
-		            options.TokenValidationParameters = new TokenValidationParameters
-		            {
-			            ValidateAudience = true,
-			            ValidAudience = Configuration["KeycloakAuth:Audience"],
-			            ValidateIssuer = true,
-			            ValidIssuer = Configuration["KeycloakAuth:Authority"]
-		            };
-	            });
-
+			
 			// HttpClient để gọi Keycloak xin token
 			services.AddHttpClient<IKeycloakAuthService, KeycloakAuthService>();
 

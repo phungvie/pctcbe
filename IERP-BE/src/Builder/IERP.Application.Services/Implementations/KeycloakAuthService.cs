@@ -236,43 +236,58 @@ namespace IERP.Application.Services.Implementations
             }; 
         }
 
-        public async Task<bool> ChangePasswordKeyCloakAsync(string userId,string userName, string oldPassword, string newPassword)
-        {
-            var authority = _configuration["KeycloakAuth:Authority"];
-            var clientId = _configuration["KeycloakAuth:ClientId"];
-            var clientSecret = _configuration["KeycloakAuth:ClientSecret"];
-			var realm = _configuration["KeycloakAuth:Realm"];
+		public async Task<bool> ChangePasswordKeyCloakAsync(string userId, string userName, string oldPassword, string newPassword)
+		{
+			var authority = _configuration["Keycloak:Authority"];
+			var clientId = _configuration["Keycloak:ClientId"];
+			var clientSecret = _configuration["Keycloak:ClientSecret"];
 
-			// B1: Lấy access token bằng mật khẩu cũ
-			var loginContent = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["client_id"] = clientId,
-                ["client_secret"] = clientSecret,
-                ["grant_type"] = "password",
-                ["username"] = userName,
-                ["password"] = oldPassword
-            });
-
-			var tokenResponse = await _httpClient.PostAsync($"{authority}/protocol/openid-connect/token", loginContent);
-			var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
-			var adminToken = JsonDocument.Parse(tokenJson).RootElement.GetProperty("access_token").GetString();
-
-			// B2: Gọi API reset password
-			var payload = new
+			// Lấy access token bằng mật khẩu cũ
+			var loginParams = new Dictionary<string, string>
 			{
-				type = "password",
-				value = newPassword,
-				temporary = false
+				["client_id"] = clientId,
+				["grant_type"] = "password",
+				["username"] = userName,
+				["password"] = oldPassword
 			};
 
-			var req = new HttpRequestMessage(HttpMethod.Put,
-				$"{authority}/admin/realms/geleximco/users/{userId}/reset-password");
-			req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
-			req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+			if (!string.IsNullOrEmpty(clientSecret))
+			{
+				loginParams["client_secret"] = clientSecret;
+			}
 
-			var resp = await _httpClient.SendAsync(req);
-			return resp.IsSuccessStatusCode;
+			var loginContent = new FormUrlEncodedContent(loginParams);
+			var loginResponse = await _httpClient.PostAsync($"{authority}/protocol/openid-connect/token", loginContent);
+			if (!loginResponse.IsSuccessStatusCode)
+			{
+				var err = await loginResponse.Content.ReadAsStringAsync();
+				throw new Exception($"Old password is incorrect! {err}");
+			}
+
+			var loginJson = await loginResponse.Content.ReadAsStringAsync();
+			var userToken = JsonDocument.Parse(loginJson).RootElement.GetProperty("access_token").GetString();
+
+			// Gọi API đổi mật khẩu qua account service
+			var payload = new
+			{
+				currentPassword = oldPassword,
+				newPassword = newPassword
+			};
+
+			var request = new HttpRequestMessage(HttpMethod.Post, $"{authority}/account/credentials/password");
+			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", userToken);
+			request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+			var response = await _httpClient.SendAsync(request);
+			var responseContent = await response.Content.ReadAsStringAsync();
+
+			if (!response.IsSuccessStatusCode)
+			{
+				throw new Exception($"Failed to change password. Status: {response.StatusCode}, Error: {responseContent}");
+			}
+
+			return response.IsSuccessStatusCode;
 		}
 
-    }
+	}
 }
