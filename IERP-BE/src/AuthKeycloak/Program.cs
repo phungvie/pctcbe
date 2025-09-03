@@ -1,72 +1,59 @@
-﻿//var builder = WebApplication.CreateBuilder(args);
-
-//// Add services to the container.
-
-//builder.Services.AddControllers();
-//// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-//builder.Services.AddEndpointsApiExplorer();
-//builder.Services.AddSwaggerGen();
-
-//var app = builder.Build();
-
-//// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.UseSwagger();
-//    app.UseSwaggerUI();
-//}
-
-//app.UseHttpsRedirection();
-
-//app.UseAuthorization();
-
-//app.MapControllers();
-
-//app.Run();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Http;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Đọc cấu hình từ appsettings.json
 var keycloakConfig = builder.Configuration.GetSection("Keycloak");
+var apiBase = keycloakConfig["ApiBase"];
 
-// Thêm dịch vụ Authentication
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+})
+.AddCookie()
+.AddOpenIdConnect(options =>
+{
+    options.Authority = keycloakConfig["Authority"];
+    options.ClientId = keycloakConfig["ClientId"];
+    options.ClientSecret = keycloakConfig["ClientSecret"];
+    options.ResponseType = OpenIdConnectResponseType.Code;
+    options.SaveTokens = true;
+    options.RequireHttpsMetadata = false;
+    options.Events = new OpenIdConnectEvents
     {
-        options.Authority = keycloakConfig["Authority"];
-        options.Audience = keycloakConfig["Audience"];
-        // Vì Keycloak của bạn đang chạy trên HTTP ở môi trường dev, cần set giá trị này là false
-        options.RequireHttpsMetadata = false;
-
-        options.Events = new JwtBearerEvents
+        OnTokenResponseReceived = context =>
         {
-            OnAuthenticationFailed = context =>
+            if (context.TokenEndpointResponse != null)
             {
-                // Ghi log lỗi xác thực nếu cần
-                context.Response.StatusCode = 401;
-                return Task.CompletedTask;
+                var access = context.TokenEndpointResponse.AccessToken;
+                var refresh = context.TokenEndpointResponse.RefreshToken;
+                if (!string.IsNullOrEmpty(access))
+                    context.HttpContext.Session.SetString("access_token", access);
+                if (!string.IsNullOrEmpty(refresh))
+                    context.HttpContext.Session.SetString("refresh_token", refresh);
             }
-        };
-    });
+            return Task.CompletedTask;
+        }
+    };
+});
 
-// Thêm dịch vụ Authorization
 builder.Services.AddAuthorization();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
+
+builder.Services.AddHttpClient("api", client =>
+{
+    if (!string.IsNullOrEmpty(apiBase))
+        client.BaseAddress = new Uri(apiBase);
+});
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -80,120 +67,104 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// Quan trọng: Thêm 2 dòng middleware này
-// UseAuthentication phải được gọi trước UseAuthorization
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
+app.MapGet("/login", async context =>
+{
+    await context.ChallengeAsync(OpenIdConnectDefaults.AuthenticationScheme, new AuthenticationProperties
+    {
+        RedirectUri = "/"
+    });
+});
+
+app.MapGet("/logout", async context =>
+{
+    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    await context.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme, new AuthenticationProperties
+    {
+        RedirectUri = "/"
+    });
+});
+
+app.MapGet("/refresh", async context =>
+{
+    var refreshToken = context.Session.GetString("refresh_token");
+    if (string.IsNullOrEmpty(refreshToken))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return;
+    }
+
+    using var client = new HttpClient();
+    var response = await client.PostAsync($"{keycloakConfig["Authority"]}/protocol/openid-connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
+    {
+        ["client_id"] = keycloakConfig["ClientId"]!,
+        ["client_secret"] = keycloakConfig["ClientSecret"]!,
+        ["grant_type"] = "refresh_token",
+        ["refresh_token"] = refreshToken!
+    }));
+
+    if (!response.IsSuccessStatusCode)
+    {
+        context.Response.StatusCode = (int)response.StatusCode;
+        return;
+    }
+
+    using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+    var access = doc.RootElement.GetProperty("access_token").GetString();
+    var refresh = doc.RootElement.GetProperty("refresh_token").GetString();
+
+    context.Session.SetString("access_token", access!);
+    context.Session.SetString("refresh_token", refresh!);
+
+    context.Response.StatusCode = StatusCodes.Status204NoContent;
+});
+
+app.Map("/api/{**path}", async context =>
+{
+    var token = context.Session.GetString("access_token");
+    if (string.IsNullOrEmpty(token))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return;
+    }
+
+    var client = context.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient("api");
+
+    var forwardPath = context.Request.Path.ToString().Substring("/api".Length) + context.Request.QueryString;
+    var requestMessage = new HttpRequestMessage(new HttpMethod(context.Request.Method), forwardPath);
+
+    foreach (var header in context.Request.Headers)
+    {
+        if (!requestMessage.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray()))
+        {
+            if (requestMessage.Content == null)
+                requestMessage.Content = new StreamContent(context.Request.Body);
+            requestMessage.Content.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
+        }
+    }
+
+    if (context.Request.ContentLength > 0 && requestMessage.Content == null)
+    {
+        requestMessage.Content = new StreamContent(context.Request.Body);
+    }
+
+    requestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+    var responseMessage = await client.SendAsync(requestMessage);
+
+    context.Response.StatusCode = (int)responseMessage.StatusCode;
+    foreach (var header in responseMessage.Headers)
+        context.Response.Headers[header.Key] = header.Value.ToArray();
+    foreach (var header in responseMessage.Content.Headers)
+        context.Response.Headers[header.Key] = header.Value.ToArray();
+
+    await responseMessage.Content.CopyToAsync(context.Response.Body);
+}).RequireAuthorization();
+
 app.Run();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-//using Microsoft.AspNetCore.Authentication.Cookies;
-//using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-//using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-
-//var builder = WebApplication.CreateBuilder(args);
-
-//// 1. Thêm dịch vụ xác thực vào DI Container
-//builder.Services.AddAuthentication(options =>
-//{
-//    // Sử dụng Cookie để lưu session đăng nhập ở phía client (trình duyệt)
-//    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-
-//    // Sử dụng OIDC để thực hiện quá trình đăng nhập với Keycloak
-//    options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
-//})
-//.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme)
-//.AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>
-//{
-//    // URL của Keycloak realm
-//    options.Authority = "http://localhost:8080/realms/portal-realm";
-
-//    // Tên client đã tạo trong Keycloak
-//    options.ClientId = "portal-api";
-
-//    // Secret của client đã lấy ở bước trên
-//    options.ClientSecret = "NSZSphnP2maMBufiNYNJPkPDtmJjIL2G"; // <== THAY THẾ BẰNG SECRET CỦA BẠN
-
-//    // Loại phản hồi mong muốn. 'code' là cho Authorization Code Flow.
-//    options.ResponseType = OpenIdConnectResponseType.Code;
-
-//    // Lưu các token nhận được từ Keycloak
-//    options.SaveTokens = true;
-
-//    // Yêu cầu các thông tin cơ bản của user
-//    options.Scope.Clear();
-//    options.Scope.Add("openid");
-//    options.Scope.Add("profile");
-//    options.Scope.Add("email");
-
-//    // Tắt kiểm tra HTTPS cho môi trường dev (vì Keycloak chạy trên HTTP)
-//    options.RequireHttpsMetadata = false;
-//});
-
-
-//// Thêm dịch vụ Razor Pages
-//builder.Services.AddRazorPages()
-//    .AddRazorPagesOptions(options =>
-//    {
-//        // Yêu cầu xác thực để truy cập trang Privacy
-//        options.Conventions.AuthorizePage("/Privacy");
-//    });
-
-////viet begin
-
-//builder.Services.AddControllers();
-//// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-//builder.Services.AddEndpointsApiExplorer();
-//builder.Services.AddSwaggerGen();
-
-//var app = builder.Build();
-
-//// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.UseSwagger();
-//    app.UseSwaggerUI();
-//}
-////viet begin end
-
-//// Configure the HTTP request pipeline.
-//if (!app.Environment.IsDevelopment())
-//{
-//    app.UseExceptionHandler("/Error");
-//    app.UseHsts();
-//}
-
-
-
-
-
-
-//app.UseHttpsRedirection();
-//app.UseStaticFiles();
-
-//app.UseRouting();
-
-//// 2. Kích hoạt Middleware xác thực và phân quyền
-//app.UseAuthentication();
-//app.UseAuthorization();
-
-//app.MapRazorPages();
-
-//app.MapControllers();
-
-//app.Run();
