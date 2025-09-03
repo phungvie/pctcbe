@@ -1,0 +1,29 @@
+﻿stages:
+  - ai
+
+# Job review code bằng OpenAI (không cần build .NET)
+ai_code_review:
+  stage: ai
+  image: python:3.11-slim
+  rules:
+    # Chạy khi tạo / cập nhật Merge Request
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: on_success
+    # (Tùy chọn) cũng chạy khi push thẳng (không MR)
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: manual
+  variables:
+    GIT_STRATEGY: fetch
+    GIT_DEPTH: "0"        # cần lịch sử đầy đủ để diff chuẩn
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  before_script:
+    - apt-get update && apt-get install -y git curl && rm -rf /var/lib/apt/lists/*
+    - python -V
+    - pip install --no-cache-dir requests
+  script:
+    - python ci/ai/ai_review.py
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - ai_review.md
