@@ -9,6 +9,7 @@ using IERP.Application.Dtos.Shared;
 
 namespace IERP.Application.Dtos.Main
 {
+    
     public class CashOutflowDto
     {
         public Guid Id { get; set; }
